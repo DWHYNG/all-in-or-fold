@@ -40,7 +40,7 @@ th{color:var(--mut);font-weight:400;font-size:13px}
 body{background:radial-gradient(1200px 600px at 10% -10%,#16406e 0,transparent 60%),radial-gradient(900px 500px at 110% 10%,#3a1d52 0,transparent 55%),var(--bg);background-attachment:fixed}
 .hero{border:0;padding:26px 0 8px}
 .hero h1{display:flex;gap:12px;align-items:center}
-.hero h1::before{content:"🃏";font-size:.8em}
+.hero h1::before{content:"";width:1em;height:1em;flex:none;background:url(logo.png) center/contain no-repeat}
 .icp{width:64px!important;font-size:22px;padding:4px 6px;text-align:center}
 .kpi{gap:14px}
 .hero .kpi>div,#h-kpi>div,#t-out .kpi>div,#h-tax .kpi>div{background:linear-gradient(160deg,var(--p2),var(--p));border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:var(--glow)}
@@ -145,7 +145,7 @@ label input,label select{margin-top:4px}
 #login .row button{flex:1}
 </style>
 <div id="login" hidden><form class="box" id="lg">
-  <h2>🃏 All in or Fold</h2><p class="mut" style="margin:0 0 8px">เข้าสู่ระบบเพื่อซิงก์ข้อมูลทุกเครื่อง</p>
+  <h2 style="display:flex;gap:12px;align-items:center"><img src="icon-192.png" alt="" width="44" height="44">All in or Fold</h2><p class="mut" style="margin:0 0 8px">เข้าสู่ระบบเพื่อซิงก์ข้อมูลทุกเครื่อง</p>
   <label>อีเมล<input type="email" id="lg-email" autocomplete="username" required></label>
   <label>รหัสผ่าน (อย่างน้อย 6 ตัว)<input type="password" id="lg-pass" autocomplete="current-password" required minlength="6"></label>
   <div class="row"><button class="pk" type="submit" id="lg-in">เข้าสู่ระบบ</button><button type="button" id="lg-up">สมัครใหม่</button></div>
