@@ -136,6 +136,19 @@ th,td{padding:5px 6px}
 .pbr .icp{width:52px!important}
 @media(max-width:600px){.pbar summary{font-size:13px}.pbr .mut{width:100%;font-size:12px}}
 </style>
+<style id="pie-css">
+.pie-card{margin:12px 0}
+.pie-hd{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.pie-hd h3{margin:0}.pie-hd select{width:auto;min-height:34px}
+.pie-w{display:grid;grid-template-columns:minmax(140px,220px) 1fr;gap:16px;align-items:center;margin-top:10px}
+.pie-svg{width:100%;height:auto}
+.pie-l{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.pie-l li{display:grid;grid-template-columns:12px minmax(0,1fr) auto auto;gap:8px;align-items:center;font-size:14px}
+.pie-l i{width:12px;height:12px;border-radius:4px}
+.pie-l span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pie-l em{font-style:normal;color:var(--mut);font-size:12px;min-width:5.5em;text-align:right}
+@media(max-width:600px){.pie-w{grid-template-columns:1fr;gap:10px}.pie-svg{max-width:190px;margin:0 auto;display:block}.pie-l li{font-size:13px}}
+</style>
 </head>
 <body>
 
@@ -257,6 +270,7 @@ label input,label select{margin-top:4px}
     <select id="h-sort" style="flex:1;width:auto" aria-label="เรียงตาม"><option value="type">เรียงตามประเภท</option><option value="val">มูลค่ามาก → น้อย</option><option value="gain">กำไร % มากสุด</option><option value="loss">ขาดทุน % มากสุด</option><option value="name">ชื่อ A–Z</option></select>
   </div>
   <div class="row"><label style="display:flex;gap:8px;align-items:center">แสดงยอดเงินเป็น<select id="h-ccy" style="width:auto"><option value="native">สกุลเงินของสินทรัพย์ (หุ้น US เป็น USD)</option><option value="THB">บาททั้งหมด (ใช้อัตราแลกเปลี่ยนล่าสุด)</option></select></label><span class="mut" id="h-fx"></span></div>
+  <div class="card pie-card"><div class="pie-hd"><h3>🥧 สัดส่วนพอร์ต</h3><select id="pie-by" aria-label="แบ่งตาม"><option value="sym">ตามกอง/หุ้น</option><option value="type">ตามประเภท</option><option value="ccy">ตามสกุลเงิน</option><option value="port">ตามพอร์ต</option></select></div><div id="pie"></div></div>
   <div class="scroll"><table class="stack" id="t-hold"></table></div>
   <div class="card" id="taxsum"></div>
   <div class="card" id="proj"></div>
@@ -860,7 +874,7 @@ function render(){
     const p=priceAt(h.symbol,'9999'),fx=fxNow(h.currency),v=p?h.units*p.price*fx:null,pl=v==null?null:v-h.cost;
     tv+=v??h.cost;tc+=h.cost;const pr=S.prices[sid(h.symbol)];
     return{h,p,v,pl,pct:pl==null?null:pl/h.cost*100,src:(S.nav[sid(h.symbol)]?.date===p?.date&&S.nav[sid(h.symbol)]?.source?safeUrl(S.nav[sid(h.symbol)].source):'')||(pr?.source&&pr.date===p?.date?safeUrl(pr.source):'')}});
-  renderHold();
+  renderHold();renderPie();
   $('k-val').textContent=n0(tv);$('k-valn').textContent=`ต้นทุน ${n0(tc)} บาท`;
   $('k-pl').textContent=sg(tv-tc);$('k-pl').className=cls(tv-tc);$('k-pln').textContent=tc?((tv-tc)/tc*100).toFixed(2)+'%':'';
   const tb=buysByType(Y,S.tx),tcY=taxCalc(Y);
@@ -898,6 +912,25 @@ function renderHold(){
     return`<tr><td>${esc(h.symbol)} <span class="tag">${esc(TYPES[h.type]||h.type)}</span>${h.currency!=='THB'?` <span class="tag">${esc(h.currency)}</span>`:''}<div class="mut">${esc(fn(h.symbol)||(STOCKS.find(x=>x.c===h.symbol)?.n||''))}</div></td><td>${MANUAL.test(h.type)?'–':n4(h.units)}</td><td>${MANUAL.test(h.type)?'–':n4(cv/h.units)+cc}</td><td>${MANUAL.test(h.type)?`<span class="mut">${p&&p.date?'อัปเดต '+thd(p.date):''}</span><div class="row" style="margin:4px 0 0;justify-content:flex-end"><input type="number" step="any" inputmode="decimal" data-mv="${esc(h.symbol)}" placeholder="มูลค่าปัจจุบัน" style="width:9em;min-height:36px;padding:4px 8px"><button data-mvs="${esc(h.symbol)}" style="min-height:36px;padding:4px 10px">บันทึก</button></div>`:`${p?n4(p.price)+(h.currency!=='THB'?' '+esc(h.currency):''):'–'}${(()=>{const y=p?ttmYield(h.symbol,p.price):null;return y?`<div class="pos" style="font-size:13px">ปันผล ${y.toFixed(2)}%/ปี</div>`:''})()}<div class="mut">${p?thd(p.date)+(p.ext?' · after-hours':''):'ไม่มีราคา'}${src?` <a href="${esc(src)}" target="_blank" rel="noopener">ที่มา</a>`:''}</div>`}</td><td>${nat?n2(cv):n0(cv)}${cc}</td><td>${vv==null?'–':(nat?n2(vv):n0(vv))+cc}${alt}<div class="mut">${all?(val({v,h})/all*100).toFixed(1)+'% ของพอร์ต':''}</div></td><td class="${cls(pp)}">${pp==null?'–':(nat?(pp>=0?'+':'')+n2(pp):sg(pp))+cc+' ('+(pl/h.cost*100).toFixed(1)+'%)'}${h.divN>0?`<div class="pos" style="font-size:13px">💸 ปันผล +${nat?n2(h.divN):n0(h.div)}${cc}</div>`:''}</td></tr>`}).join('');
   const foot=L.length&&L.length<HOLD.length?`<tr style="background:var(--p)"><td><b>รวมที่กรอง ${L.length} กอง</b></td><td></td><td></td><td></td><td><b>${n0(fc)}</b></td><td><b>${n0(fv)}</b><div class="mut">${all?(fv/all*100).toFixed(1)+'% ของพอร์ต':''}</div></td><td class="${cls(fv-fc)}"><b>${sg(fv-fc)} (${fc?((fv-fc)/fc*100).toFixed(1):0}%)</b></td></tr>`:'';
   $('t-hold').innerHTML=`<thead><tr><th>ชื่อ</th><th>หน่วย</th><th>ต้นทุน/หน่วย</th><th>ราคาล่าสุด</th><th>ต้นทุน</th><th>มูลค่า</th><th>กำไร/ขาดทุน</th></tr></thead><tbody>${rows||`<tr><td colspan="7" class="l mut">${HOLD.length?'ไม่มีกองที่ตรงกับตัวกรอง':'ยังไม่มีรายการ — เริ่มที่แท็บ "บันทึกรายการ" หรือ "DCA"'}</td></tr>`}${foot}</tbody>`;
+}
+const PIEC=['#ff5c8a','#8fd3ff','#6fe3b0','#ffb35c','#b48cff','#ffe066','#5aa9ff','#ff8a5c','#4dd0c4','#c8d6e5'];
+function renderPie(){
+  const el=$('pie');if(!el)return;const sel=$('pie-by');
+  sel.querySelector('[value=port]').hidden=curPort!=='all';if(curPort!=='all'&&sel.value==='port')sel.value='sym';
+  try{const v=localStorage.getItem('fundtax_pie');if(v&&!sel.dataset.ld){sel.dataset.ld=1;if(v!=='port'||curPort==='all')sel.value=v}}catch(e){}
+  const by=sel.value,g={};
+  const valOf=h=>{const p=priceAt(h.symbol,'9999');return p?h.units*p.price*fxNow(h.currency):h.cost};
+  if(by==='port'){for(const pt of [{id:'main',name:'กองทุนลดหย่อนภาษี'},...S.ports.filter(x=>x.id!=='main')]){const v=holdings(S.all.filter(t=>(t.pid||'main')===pt.id)).filter(h=>h.units>1e-9).reduce((s,h)=>s+valOf(h),0);if(v>0)g[portIcon(pt.id)+' '+(S.ports.find(x=>x.id===pt.id)?.name||pt.name)]=v}}
+  else for(const x of HOLD){const v=x.v??x.h.cost;if(!(v>0))continue;const k=by==='type'?(TYPES[x.h.type]||x.h.type):by==='ccy'?x.h.currency:x.h.symbol;g[k]=(g[k]||0)+v}
+  let E=Object.entries(g).sort((a,b)=>b[1]-a[1]);const tot=E.reduce((s,e)=>s+e[1],0);
+  if(!tot){el.innerHTML='<p class="mut">ยังไม่มีข้อมูล</p>';return}
+  if(E.length>9){const o=E.slice(8).reduce((s,e)=>s+e[1],0);E=E.slice(0,8).concat([['อื่นๆ ('+(E.length-8)+')',o]])}
+  let a0=-Math.PI/2,paths='';const R=46,r=28,c=50;
+  E.forEach(([k,v],i)=>{const f=v/tot,col=PIEC[i%PIEC.length];
+    if(f>0.9999){paths+=`<circle cx="50" cy="50" r="${(R+r)/2}" fill="none" stroke="${col}" stroke-width="${R-r}"/>`;return}
+    const a1=a0+f*2*Math.PI,lg=f>.5?1:0,P=(rad,a)=>`${(c+rad*Math.cos(a)).toFixed(2)} ${(c+rad*Math.sin(a)).toFixed(2)}`;
+    paths+=`<path d="M${P(R,a0)}A${R} ${R} 0 ${lg} 1 ${P(R,a1)}L${P(r,a1)}A${r} ${r} 0 ${lg} 0 ${P(r,a0)}Z" fill="${col}" stroke="#0d2846" stroke-width=".6"><title>${esc(k)} ${(f*100).toFixed(1)}%</title></path>`;a0=a1});
+  el.innerHTML=`<div class="pie-w"><svg viewBox="0 0 100 100" class="pie-svg" role="img" aria-label="สัดส่วนพอร์ต">${paths}<text x="50" y="47" text-anchor="middle" font-size="7" fill="#a9c1da">มูลค่ารวม</text><text x="50" y="58" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">${n0(tot)}</text></svg><ul class="pie-l">${E.map(([k,v],i)=>`<li><i style="background:${PIEC[i%PIEC.length]}"></i><span>${esc(k)}</span><b>${(v/tot*100).toFixed(1)}%</b><em>${n0(v)}</em></li>`).join('')}</ul></div>`;
 }
 function renderPorts(){
   $('b-upd').textContent=curPort==='all'?'อัปเดตราคาทุกพอร์ต':'อัปเดตราคา '+portName(curPort);
@@ -1055,7 +1088,7 @@ $('pbar').addEventListener('click',async e=>{const b=e.target.closest('button');
   else if(b.id==='np-del'){if(b.textContent!=='ยืนยันลบ'){b.textContent='ยืนยันลบ';b.classList.add('pk');return}S.ports=S.ports.filter(x=>x.id!==curPort);await store.del('ports',curPort);setPort('all')}});
 $('h-ports').addEventListener('click',e=>{const b=e.target.closest('[data-goport]');if(b){curPort=b.dataset.goport;try{localStorage.setItem('fundtax_port',curPort)}catch(x){}location.hash='port';render()}});
 $('h-rank').onchange=()=>{try{localStorage.setItem('fundtax_rank',$('h-rank').value)}catch(e){}renderHome()};
-$('h-q').oninput=renderHold;$('h-type').onchange=renderHold;$('h-ccy').onchange=renderHold;try{$('h-ccy').value=localStorage.getItem('fundtax_ccy')||'native'}catch(e){}
+$('pie-by').onchange=()=>{try{localStorage.setItem('fundtax_pie',$('pie-by').value)}catch(e){}renderPie()};$('h-q').oninput=renderHold;$('h-type').onchange=renderHold;$('h-ccy').onchange=renderHold;try{$('h-ccy').value=localStorage.getItem('fundtax_ccy')||'native'}catch(e){}
 $('t-hold').addEventListener('click',async e=>{const sym=e.target.closest('button')?.dataset.mvs;if(!sym)return;const inp=[...document.querySelectorAll('[data-mv]')].find(x=>x.dataset.mv===sym);const v=+inp.value;if(!(v>=0)||inp.value==='')return;
   const h=holdings(S.all).find(x=>x.symbol===sym);if(!h||!h.units)return;await putPrice(sym,{price:v/h.units,date:today(),source:''},true);render()});$('h-sort').onchange=renderHold;
 fundsP.then(()=>renderHold());
