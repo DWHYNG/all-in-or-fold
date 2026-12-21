@@ -1,0 +1,12 @@
+{
+  "appId": "com.dwhyng.allinorfold",
+  "appName": "All in or Fold",
+  "webDir": "www",
+  "server": {
+    "url": "https://dwhyng.github.io/all-in-or-fold/",
+    "androidScheme": "https"
+  },
+  "plugins": {
+    "CapacitorHttp": { "enabled": true }
+  }
+}
