@@ -374,20 +374,22 @@ const authErr=e=>({'auth/invalid-credential':'อีเมลหรือรห�
 let AUTH=null,USER=null;
 async function initStore(){
   firebase.initializeApp(CFG);AUTH=firebase.auth();const fs=firebase.firestore();
-  try{await fs.enablePersistence({synchronizeTabs:true})}catch(e){}
+  try{fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
+  try{await Promise.race([fs.enablePersistence({synchronizeTabs:true}),sleep(3000)])}catch(e){}
   USER=await new Promise(res=>{AUTH.onAuthStateChanged(u=>{if(u){$('login').hidden=true;if(!USER)res(u)}else{$('login').hidden=false;if(USER)location.reload()}})});
+  status('กำลังโหลดข้อมูล…');
   const base='users/'+USER.uid+'/';
   store={
-    async all(c){const q=await fs.collection(base+c).get();return q.docs.map(d=>({...d.data(),id:d.id}))},
+    async all(c){let q;try{q=await Promise.race([fs.collection(base+c).get(),sleep(12000).then(()=>{throw new Error('timeout')})])}catch(e){q=await fs.collection(base+c).get({source:'cache'}).catch(()=>({docs:[]}))}return q.docs.map(d=>({...d.data(),id:d.id}))},
     put(c,o){const p=fs.doc(base+c+'/'+o.id).set(clean(o));return Promise.race([p,sleep(1500)])},
     del(c,i){const p=fs.doc(base+c+'/'+i).delete();return Promise.race([p,sleep(1500)])},
-    async sharedAll(c){const q=await fs.collection(c).get();return q.docs.map(d=>({...d.data(),id:d.id}))},
+    async sharedAll(c){let q;try{q=await Promise.race([fs.collection(c).get(),sleep(12000).then(()=>{throw new Error('timeout')})])}catch(e){q=await fs.collection(c).get({source:'cache'}).catch(()=>({docs:[]}))}return q.docs.map(d=>({...d.data(),id:d.id}))},
     sharedPut(c,o){if(c!=='navcache')return Promise.resolve();return fs.doc(c+'/'+o.id).set(clean(o),{merge:true})}};
   mode='db';
   $('storenote').innerHTML='';const sp=document.createElement('span');sp.textContent='☁️ ซิงก์กับบัญชี '+USER.email+' · ';const b=document.createElement('button');b.textContent='ออกจากระบบ';b.style.cssText='min-height:32px;padding:4px 12px;font-size:14px';b.onclick=()=>AUTH.signOut();$('storenote').append(sp,b);
 }
-$('lg').addEventListener('submit',async e=>{e.preventDefault();$('lg-msg').textContent='กำลังเข้าสู่ระบบ…';try{await AUTH.signInWithEmailAndPassword($('lg-email').value.trim(),$('lg-pass').value)}catch(x){$('lg-msg').textContent=authErr(x)}});
-$('lg-up').onclick=async()=>{if(!$('lg').reportValidity())return;$('lg-msg').textContent='กำลังสมัคร…';try{await AUTH.createUserWithEmailAndPassword($('lg-email').value.trim(),$('lg-pass').value)}catch(x){$('lg-msg').textContent=authErr(x)}};
+$('lg').addEventListener('submit',async e=>{e.preventDefault();$('lg-msg').textContent='กำลังเข้าสู่ระบบ…';try{await AUTH.signInWithEmailAndPassword($('lg-email').value.trim(),$('lg-pass').value);$('lg-msg').textContent='✅ เข้าสู่ระบบแล้ว กำลังโหลดข้อมูล…'}catch(x){$('lg-msg').textContent=authErr(x)}});
+$('lg-up').onclick=async()=>{if(!$('lg').reportValidity())return;$('lg-msg').textContent='กำลังสมัคร…';try{sessionStorage.setItem('aiof_new','1')}catch(e){}try{await AUTH.createUserWithEmailAndPassword($('lg-email').value.trim(),$('lg-pass').value);$('lg-msg').textContent='✅ สมัครสำเร็จ กำลังเข้าสู่ระบบ…'}catch(x){try{sessionStorage.removeItem('aiof_new')}catch(e){}$('lg-msg').textContent=authErr(x)}};
 $('lg-reset').onclick=async()=>{const em=$('lg-email').value.trim();if(!em){$('lg-msg').textContent='ใส่อีเมลก่อน แล้วกดลืมรหัสผ่าน';return}try{await AUTH.sendPasswordResetEmail(em);$('lg-msg').textContent='ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว'}catch(x){$('lg-msg').textContent=authErr(x)}};
 async function loadAll(){
   const[tx,pl,pr,yr,po]=await Promise.all(['tx','plans','prices','years','ports'].map(c=>store.all(c).catch(()=>[])));
@@ -439,6 +441,9 @@ let SESS='';try{SESS=localStorage.getItem('fundtax_sess')||''}catch(e){}
 if(!SESS){SESS=Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join('');try{localStorage.setItem('fundtax_sess',SESS)}catch(e){}}
 const bust=u=>u+(u.includes('?')?'&':'?')+'_='+Date.now();
 async function callFetch(urls){
+  const CH=isNative&&window.Capacitor?.Plugins?.CapacitorHttp;
+  if(CH)return Promise.all(urls.map(async u=>{for(let a=0;a<2;a++){try{const r=await CH.request({url:u,method:'GET',headers:{'Accept':'application/json,text/plain,*/*','User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36'},responseType:'text'});
+    if(r.status>=200&&r.status<300)return{url:u,full_content:typeof r.data==='string'?r.data:JSON.stringify(r.data)};if(r.status<500&&r.status!==429)return{url:u,error:r.status}}catch(e){}await sleep(800)}return{url:u,error:'fetch'}}));
   return Promise.all(urls.map(async u=>{for(let a=0;a<2;a++){try{const r=await fetch(PROXY&&!isNative?PROXY+encodeURIComponent(u):u,{headers:{'Accept':'application/json,text/plain,*/*','User-Agent':'Mozilla/5.0 (Linux; Android 14) AppleWebKit/537.36 Chrome/124 Mobile Safari/537.36'}});
     if(r.ok)return{url:u,full_content:await r.text()};if(r.status<500&&r.status!==429)return{url:u,error:r.status}}catch(e){}await sleep(800)}return{url:u,error:'fetch'}}));
 }
@@ -1142,7 +1147,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);route();
 
 render();
-Promise.all([initStore(),initMcp()]).then(loadAll).then(async()=>{await syncShared();await fundsP;for(const t of S.all){const c=canon(t.symbol,t.type);if(c!==t.symbol){t.symbol=c;await store.put('tx',t)}}for(const p of S.allPlans){const c=canon(p.symbol,p.type);if(c!==p.symbol){p.symbol=c;await store.put('plans',p)}}}).then(async()=>{await autoDivs()}).then(render).then(()=>{applyDefaults();if(mcp&&srv&&S.all.length)return updateLatest(true)}).catch(e=>status('โหลดข้อมูลไม่สำเร็จ: '+e.message));
+Promise.all([initStore(),initMcp()]).then(loadAll).then(async()=>{await syncShared();await fundsP;for(const t of S.all){const c=canon(t.symbol,t.type);if(c!==t.symbol){t.symbol=c;await store.put('tx',t)}}for(const p of S.allPlans){const c=canon(p.symbol,p.type);if(c!==p.symbol){p.symbol=c;await store.put('plans',p)}}}).then(async()=>{await autoDivs()}).then(render).then(()=>{let nw=false;try{nw=sessionStorage.getItem('aiof_new')==='1';sessionStorage.removeItem('aiof_new')}catch(e){}status(nw?'✅ สมัครสมาชิกสำเร็จ ยินดีต้อนรับ! เริ่มจากแท็บ ✍️ บันทึกรายการ หรือกู้คืนไฟล์สำรองในแท็บ 💾':'✅ โหลดข้อมูลแล้ว')}).then(()=>{applyDefaults();if(mcp&&srv&&S.all.length)return updateLatest(true)}).catch(e=>status('โหลดข้อมูลไม่สำเร็จ: '+e.message));
 }
 </script>
 </body>
