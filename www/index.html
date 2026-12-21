@@ -121,6 +121,21 @@ th,td{padding:5px 6px}
 #login .box{padding:18px}#login h2{font-size:24px}
 }
 </style>
+<style id="pbar2">
+.pbar{display:block!important}
+.pbar .pb1{display:grid;grid-template-columns:1fr 1fr;gap:8px;align-items:end}
+.pbar .pb1:has(>:only-child){grid-template-columns:1fr}
+#port-pick{width:100%;font-weight:600}
+.pbl{display:flex;flex-direction:column;gap:2px;margin:0;font-size:11px}
+.pbl select{width:100%}
+.pbar details{margin-top:8px}
+.pbar summary{cursor:pointer;color:var(--sky);font-size:14px;padding:4px 0;list-style-position:inside}
+.pbr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:8px}
+.pbr #np-name{flex:1 1 140px;width:auto}
+.pbr select{width:auto;flex:1 1 120px}
+.pbr .icp{width:52px!important}
+@media(max-width:600px){.pbar summary{font-size:13px}.pbr .mut{width:100%;font-size:12px}}
+</style>
 </head>
 <body>
 
@@ -888,12 +903,14 @@ function renderPorts(){
   $('b-upd').textContent=curPort==='all'?'อัปเดตราคาทุกพอร์ต':'อัปเดตราคา '+portName(curPort);
   const n=id=>S.all.filter(t=>(t.pid||'main')===id).length;
   const nf=id=>holdings(S.all.filter(t=>(t.pid||'main')===id)).filter(h=>h.units>1e-9).length;
-  $('pbar').innerHTML=`<span class="mut">พอร์ต:</span><button data-port="all" class="${curPort==='all'?'on':''}">🌐 ทุกพอร์ต</button>`+
-    S.ports.map(p=>`<button data-port="${esc(p.id)}" class="${curPort===p.id?'on':''}">${portIcon(p.id)} ${esc(p.name)} <span class="mut">${nf(p.id)} กอง</span></button>`).join('')+
-    `<datalist id="iclist">${ICONS.map(i=>`<option value="${i}">`).join('')}</datalist><span class="np"><input id="np-ic" class="icp" list="iclist" value="📦" maxlength="16" aria-label="ไอคอนพอร์ต (พิมพ์หรือเลือกอีโมจิจากคีย์บอร์ด)" title="แตะแล้วเลือกอีโมจิจากคีย์บอร์ดเครื่องคุณ"><input id="np-name" placeholder="ชื่อพอร์ตใหม่ เช่น พอร์ตหุ้น" aria-label="ชื่อพอร์ตใหม่"><button id="np-add">➕ เพิ่มพอร์ต</button></span>`+
-    (curPort==='all'?`<label style="display:flex;gap:8px;align-items:center">รายการใหม่บันทึกเข้า<select id="port-sel" style="width:auto">${S.ports.map(p=>`<option value="${esc(p.id)}">${esc(p.name)}</option>`).join('')}</select></label>`:
-      `<label style="display:flex;gap:8px;align-items:center">ไอคอน<input id="np-icon" class="icp" list="iclist" maxlength="16" value="${esc(portIcon(curPort))}" title="แตะแล้วเลือกอีโมจิจากคีย์บอร์ดเครื่องคุณ"></label><label style="display:flex;gap:8px;align-items:center">ประเภทเริ่มต้น<select id="np-type" style="width:auto">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${portDef(curPort).type===k?' selected':''}>${v}</option>`).join('')}</select></label>`+
-      (curPort!=='main'?`<button id="np-ren">เปลี่ยนชื่อ</button>${n(curPort)?'':'<button id="np-del">ลบพอร์ตนี้</button>'}`:`<button id="np-ren">เปลี่ยนชื่อ</button>`));
+  const op=(id,nm)=>`<option value="${esc(id)}"${curPort===id?' selected':''}>${portIcon(id)} ${esc(nm)}${id==='all'?'':' ('+nf(id)+')'}</option>`;
+  const det=$('pbar').querySelector('details');const open=det?det.open:false;
+  $('pbar').innerHTML=`<div class="pb1"><select id="port-pick" aria-label="เลือกพอร์ต">${op('all','ทุกพอร์ต')}${S.ports.map(p=>op(p.id,p.name)).join('')}</select>`+
+    (curPort==='all'?`<label class="pbl">บันทึกเข้า<select id="port-sel">${S.ports.map(p=>`<option value="${esc(p.id)}">${portIcon(p.id)} ${esc(p.name)}</option>`).join('')}</select></label>`:'')+`</div>`+
+    `<details${open?' open':''}><summary>⚙️ เพิ่ม / แก้ไขพอร์ต</summary><datalist id="iclist">${ICONS.map(i=>`<option value="${i}">`).join('')}</datalist>`+
+    `<div class="pbr"><span class="mut">เพิ่มพอร์ตใหม่</span><input id="np-ic" class="icp" list="iclist" value="📦" maxlength="16" aria-label="ไอคอนพอร์ตใหม่"><input id="np-name" placeholder="ชื่อพอร์ต เช่น พอร์ตหุ้น" aria-label="ชื่อพอร์ต"><button id="np-add">➕ เพิ่ม</button></div>`+
+    (curPort==='all'?'<div class="pbr mut">เลือกพอร์ตด้านบนเพื่อแก้ไอคอน ชื่อ หรือประเภทเริ่มต้น</div>':
+      `<div class="pbr"><span class="mut">แก้พอร์ตนี้</span><input id="np-icon" class="icp" list="iclist" maxlength="16" value="${esc(portIcon(curPort))}" aria-label="ไอคอน"><select id="np-type" aria-label="ประเภทเริ่มต้น">${Object.entries(TYPES).map(([k,v])=>`<option value="${k}"${portDef(curPort).type===k?' selected':''}>${v}</option>`).join('')}</select><button id="np-ren">เปลี่ยนชื่อ</button>${curPort!=='main'&&!n(curPort)?'<button id="np-del">ลบพอร์ต</button>':''}</div>`)+`</details>`;
 }
 const firstEmoji=v=>{v=String(v||'').trim();if(!v)return'';try{const sg=new Intl.Segmenter(undefined,{granularity:'grapheme'});return[...sg.segment(v)][0].segment}catch(e){return [...v].slice(0,2).join('')}};
 const ICONS=['🧾','📦','🇺🇸','🇹🇭','🛡️','💎','🏦','💰','📈','🚀','🪙','🥇','🏠','🎯','🌱','🐷','💼','🃏','🔥','⭐'];
@@ -1029,7 +1046,7 @@ $('t-tx').addEventListener('click',async e=>{const b=e.target.closest('button');
   if(b.dataset.d){if(armed!==b.dataset.d){armed=b.dataset.d;b.textContent='ยืนยันลบ';b.classList.add('pk');return}
     S.all=S.all.filter(x=>x.id!==armed);await store.del('tx',armed);armed=null;render()}});
 const setPort=p=>{curPort=p;try{localStorage.setItem('fundtax_port',p)}catch(e){}render();applyDefaults()};
-$('pbar').addEventListener('change',async e=>{if(e.target.id==='np-icon'){const p=S.ports.find(x=>x.id===curPort)||(curPort==='main'?{id:'main',name:'กองทุนลดหย่อนภาษี',order:0}:null);if(!p)return;const ic=firstEmoji(e.target.value);if(!ic)return;p.icon=ic;if(!S.ports.includes(p))S.ports.unshift(p);await store.put('ports',p);render();return}
+$('pbar').addEventListener('change',async e=>{if(e.target.id==='port-pick'){setPort(e.target.value);return}if(e.target.id==='np-icon'){const p=S.ports.find(x=>x.id===curPort)||(curPort==='main'?{id:'main',name:'กองทุนลดหย่อนภาษี',order:0}:null);if(!p)return;const ic=firstEmoji(e.target.value);if(!ic)return;p.icon=ic;if(!S.ports.includes(p))S.ports.unshift(p);await store.put('ports',p);render();return}
   if(e.target.id!=='np-type')return;const p=S.ports.find(x=>x.id===curPort);if(!p)return;p.defType=e.target.value;if(e.target.value==='STOCK'&&!p.defCur)p.defCur=portDef(curPort).cur;await store.put('ports',p);applyDefaults()});
 $('pbar').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
   if(b.dataset.port)setPort(b.dataset.port);
