@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/w_root"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="12dp"
+    android:background="@drawable/widget_bg">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="horizontal">
+        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+            android:text="🃏 All in or Fold" android:textColor="#A9C1DA" android:textSize="12sp"/>
+        <TextView android:id="@+id/w_at" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:textColor="#A9C1DA" android:textSize="11sp"/>
+    </LinearLayout>
+    <TextView android:id="@+id/w_total" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:text="เปิดแอปเพื่อโหลดข้อมูล" android:textColor="#FFFFFF" android:textSize="24sp" android:textStyle="bold"
+        android:maxLines="1" android:layout_marginTop="2dp"/>
+    <TextView android:id="@+id/w_pl" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#6FE3B0" android:textSize="14sp" android:textStyle="bold" android:maxLines="1"/>
+    <TextView android:id="@+id/w_year" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#A9C1DA" android:textSize="12sp" android:maxLines="1"/>
+    <TextView android:id="@+id/w_ports" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textSize="12sp" android:layout_marginTop="6dp" android:lineSpacingExtra="2dp"/>
+</LinearLayout>

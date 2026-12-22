@@ -56,6 +56,10 @@ jobs:
           npx cap add android
           for d in icons/mipmap-*; do cp $d/*.png android/app/src/main/res/$(basename $d)/; done
           rm -rf android/app/src/main/res/mipmap-anydpi-v26
+          J=android/app/src/main/java/com/dwhyng/allinorfold
+          mkdir -p $J && cp android-extra/java/*.java $J/
+          cp -r android-extra/res/* android/app/src/main/res/
+          python3 android-extra/patch_manifest.py android/app/src/main/AndroidManifest.xml
           npx cap sync android
       - name: Build APK
         run: |

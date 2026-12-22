@@ -985,6 +985,9 @@ function renderHome(){
   const R=tc.R,inc=+tc.inp.income||Infinity;
   const more=[['RMF',Math.max(0,tc.rmfLim-tc.buy.RMF)],[R.TESGX==='withTESG'?'Thai ESG/ESGX':'Thai ESG',Math.max(0,tc.tLim-tc.tBase)],['ประกันชีวิต',Math.max(0,100000-tc.health-tc.buy.INS_LIFE)],['ประกันบำนาญ',Math.max(0,tc.penLim-tc.pen)]];
   $('h-tax').hidden=true;
+  try{const W=isNative&&window.Capacitor?.Plugins?.PortWidget;if(W){const pc=(v,c)=>sg(v-c)+' ('+(c?((v-c)/c*100).toFixed(2):'0.00')+'%)',d=new Date();
+    W.update({data:JSON.stringify({total:n0(A.v),pl:pc(A.v,A.c),pos:A.v>=A.c,year:'ลงทุนปี '+be(Y)+': '+n0(inv)+' ฿',at:d.getDate()+'/'+(d.getMonth()+1)+' '+pad(d.getHours())+':'+pad(d.getMinutes()),
+      ports:S.ports.map(p=>({p,st:stat(S.all.filter(t=>(t.pid||'main')===p.id))})).filter(x=>x.st.n).sort((a,b)=>b.st.v-a.st.v).slice(0,4).map(({p,st})=>({n:portIcon(p.id)+' '+p.name,v:n0(st.v),pl:(st.c?((st.v-st.c)/st.c*100).toFixed(1):'0.0')+'%',pos:st.v>=st.c}))})}).catch(()=>{})}}catch(e){}
 }
 function renderTx(){
   const y=$('x-year').value,q=$('x-q').value.trim().toUpperCase();
