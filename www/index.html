@@ -939,7 +939,7 @@ function renderPorts(){
   const op=(id,nm)=>`<option value="${esc(id)}"${curPort===id?' selected':''}>${portIcon(id)} ${esc(nm)}${id==='all'?'':' ('+nf(id)+')'}</option>`;
   const det=$('pbar').querySelector('details');const open=det?det.open:false;
   $('pbar').innerHTML=`<div class="pb1"><select id="port-pick" aria-label="เลือกพอร์ต">${op('all','ทุกพอร์ต')}${S.ports.map(p=>op(p.id,p.name)).join('')}</select>`+
-    (curPort==='all'?`<label class="pbl">บันทึกเข้า<select id="port-sel">${S.ports.map(p=>`<option value="${esc(p.id)}">${portIcon(p.id)} ${esc(p.name)}</option>`).join('')}</select></label>`:'')+`</div>`+
+    `</div>`+
     `<details${open?' open':''}><summary>⚙️ เพิ่ม / แก้ไขพอร์ต</summary><datalist id="iclist">${ICONS.map(i=>`<option value="${i}">`).join('')}</datalist>`+
     `<div class="pbr"><span class="mut">เพิ่มพอร์ตใหม่</span><input id="np-ic" class="icp" list="iclist" value="📦" maxlength="16" aria-label="ไอคอนพอร์ตใหม่"><input id="np-name" placeholder="ชื่อพอร์ต เช่น พอร์ตหุ้น" aria-label="ชื่อพอร์ต"><button id="np-add">➕ เพิ่ม</button></div>`+
     (curPort==='all'?'<div class="pbr mut">เลือกพอร์ตด้านบนเพื่อแก้ไอคอน ชื่อ หรือประเภทเริ่มต้น</div>':
