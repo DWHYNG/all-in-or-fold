@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/r_root" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:orientation="horizontal" android:gravity="center_vertical"
+    android:paddingTop="3dp">
+    <TextView android:id="@+id/r_name" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+        android:textColor="#FFFFFF" android:textSize="10sp" android:maxLines="1" android:ellipsize="end"/>
+    <TextView android:id="@+id/r_share" android:layout_width="36dp" android:layout_height="wrap_content" android:gravity="end"
+        android:textColor="#FFFFFF" android:textSize="10sp" android:maxLines="1" android:fontFeatureSettings="tnum" android:text="สัดส่วน"/>
+    <TextView android:id="@+id/r_price" android:layout_width="66dp" android:layout_height="wrap_content" android:gravity="end"
+        android:textColor="#FFFFFF" android:textSize="10sp" android:maxLines="1" android:fontFeatureSettings="tnum" android:text="ราคา"/>
+    <TextView android:id="@+id/r_units" android:layout_width="62dp" android:layout_height="wrap_content" android:gravity="end"
+        android:textColor="#FFFFFF" android:textSize="10sp" android:maxLines="1" android:fontFeatureSettings="tnum" android:text="หน่วย"/>
+    <TextView android:id="@+id/r_cost" android:layout_width="74dp" android:layout_height="wrap_content" android:gravity="end"
+        android:textColor="#FFFFFF" android:textSize="10sp" android:maxLines="1" android:fontFeatureSettings="tnum" android:text="ต้นทุน"/>
+    <TextView android:id="@+id/r_val" android:layout_width="74dp" android:layout_height="wrap_content" android:gravity="end"
+        android:textColor="#FFFFFF" android:textSize="10sp" android:maxLines="1" android:fontFeatureSettings="tnum" android:text="มูลค่า"/>
+    <TextView android:id="@+id/r_pl" android:layout_width="74dp" android:layout_height="wrap_content" android:gravity="end"
+        android:textColor="#FFFFFF" android:textSize="10sp" android:maxLines="1" android:fontFeatureSettings="tnum" android:text="กำไร"/>
+    <TextView android:id="@+id/r_pct" android:layout_width="60dp" android:layout_height="wrap_content" android:gravity="end"
+        android:textColor="#FFFFFF" android:textSize="10sp" android:maxLines="1" android:fontFeatureSettings="tnum" android:text="กำไร %"/>
+</LinearLayout>

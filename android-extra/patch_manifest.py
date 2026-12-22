@@ -4,7 +4,7 @@ r='''        <receiver android:name=".PortWidget" android:exported="false" andro
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/port_widget_info"/>
         </receiver>
-        <activity android:name=".WidgetConfig" android:exported="true" android:label="เลือกพอร์ต" android:theme="@android:style/Theme.Material.Dialog">
+        <activity android:name=".WidgetConfig" android:exported="true" android:label="ตั้งค่า widget" android:excludeFromRecents="true" android:taskAffinity="" android:configChanges="orientation|screenSize|keyboardHidden" android:theme="@android:style/Theme.Material">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
         </activity>
         <service android:name=".WidgetListService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/>

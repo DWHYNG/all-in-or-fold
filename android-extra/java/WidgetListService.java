@@ -5,8 +5,6 @@ import android.content.Context;
 import android.content.Intent;
 import android.widget.RemoteViews;
 import android.widget.RemoteViewsService;
-import java.util.ArrayList;
-import java.util.List;
 
 /** Supplies the scrollable rows of the widget. */
 public class WidgetListService extends RemoteViewsService {
@@ -15,21 +13,15 @@ public class WidgetListService extends RemoteViewsService {
         final int wid = intent.getIntExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, 0);
         final Context c = getApplicationContext();
         return new RemoteViewsFactory() {
-            List<PortWidget.Row> rows = new ArrayList<>();
-            double total = 0, usd = 0;
+            WidgetOpt o = new WidgetOpt();
+            PortWidget.Sum s = new PortWidget.Sum();
             public void onCreate() { }
-            public void onDataSetChanged() { PortWidget.Sum s = PortWidget.compute(c, wid); rows = s.rows; total = s.tv; usd = s.usd; }
-            public void onDestroy() { rows.clear(); }
-            public int getCount() { return rows.size(); }
+            public void onDataSetChanged() { o = WidgetOpt.load(c, wid); s = PortWidget.compute(c, o); }
+            public void onDestroy() {   }
+            public int getCount() { return s.rows.size(); }
             public RemoteViews getViewAt(int i) {
-                RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_row);
-                if (i >= rows.size()) return v;
-                PortWidget.Row r = rows.get(i);
-                v.setTextViewText(R.id.r_name, r.name);
-                v.setTextViewText(R.id.r_share, total > 0 ? String.format(java.util.Locale.US, "%.0f%%", r.val / total * 100) : "");
-                v.setTextViewText(R.id.r_val, PortWidget.money(r.val, usd));
-                v.setTextViewText(R.id.r_pct, PortWidget.pct(r.val, r.cost));
-                v.setTextColor(R.id.r_pct, r.val >= r.cost ? PortWidget.GREEN : PortWidget.PINK);
+                if (i >= s.rows.size()) return new RemoteViews(c.getPackageName(), R.layout.widget_row);
+                RemoteViews v = PortWidget.row(c, s.rows.get(i), s, o);
                 v.setOnClickFillInIntent(R.id.r_root, new Intent());
                 return v;
             }

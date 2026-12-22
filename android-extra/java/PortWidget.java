@@ -6,8 +6,8 @@ import android.appwidget.AppWidgetProvider;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.graphics.Color;
 import android.net.Uri;
+import android.os.Build;
 import android.view.View;
 import android.widget.RemoteViews;
 import java.text.DecimalFormat;
@@ -23,8 +23,6 @@ import org.json.JSONObject;
 public class PortWidget extends AppWidgetProvider {
     static final String REFRESH = "com.dwhyng.allinorfold.WIDGET_REFRESH";
     static final String TOGGLE = "com.dwhyng.allinorfold.WIDGET_CURRENCY";
-    static final int GREEN = Color.parseColor("#6FE3B0");
-    static final int PINK = Color.parseColor("#FF5C8A");
     static final DecimalFormat F0 = new DecimalFormat("#,##0"), F2 = new DecimalFormat("#,##0.00");
 
     /** Baht amount shown in the widget's chosen currency. */
@@ -35,7 +33,10 @@ public class PortWidget extends AppWidgetProvider {
     }
 
     /** One line in the widget list. */
-    static class Row { String name; double val, cost; Row(String n, double v, double c) { name = n; val = v; cost = c; } }
+    static class Row {
+        String name, cur = "THB"; double val, cost, price, units;
+        Row(String n, double v, double c) { name = n; val = v; cost = c; }
+    }
 
     static class Sum {
         String title = "🃏 All in or Fold", at = "", yl = "ลงทุนปีนี้";
@@ -43,15 +44,15 @@ public class PortWidget extends AppWidgetProvider {
         List<Row> rows = new ArrayList<>();
     }
 
-    static Sum compute(Context c, int wid) {
+    static Sum compute(Context c, WidgetOpt o) {
         Sum s = new Sum();
-        String sel = Updater.prefs(c).getString("w_" + wid, "all");
+        String sel = o.port;
         try {
             JSONObject d = new JSONObject(Updater.prefs(c).getString("data", ""));
             JSONObject fx = d.optJSONObject("fx");
             s.rate = fx == null ? 0 : fx.optDouble("USD", 0);
             if (s.rate <= 1) s.rate = 0;
-            if (Updater.prefs(c).getBoolean("usd_" + wid, false)) s.usd = s.rate;
+            if (o.usd) s.usd = s.rate;
             JSONArray ports = d.getJSONArray("ports");
             Map<String, String> pname = new HashMap<>();
             Map<String, Double> pv = new HashMap<>(), pc = new HashMap<>();
@@ -75,8 +76,9 @@ public class PortWidget extends AppWidgetProvider {
                     s.tv += val; s.tc += cost;
                     if (!sel.equals("all")) {
                         Row r = bySym.get(h.optString("s"));
-                        if (r == null) bySym.put(h.optString("s"), new Row(h.optString("s"), val, cost));
+                        if (r == null) bySym.put(h.optString("s"), r = new Row(h.optString("s"), val, cost));
                         else { r.val += val; r.cost += cost; }
+                        if (!h.optBoolean("m")) { r.units += h.optDouble("u", 0); r.price = h.optDouble("p", 0); r.cur = h.optString("cur", "THB"); }
                     }
                 }
             }
@@ -130,7 +132,7 @@ public class PortWidget extends AppWidgetProvider {
 
     @Override
     public void onDeleted(Context c, int[] ids) {
-        for (int id : ids) Updater.prefs(c).edit().remove("w_" + id).remove("usd_" + id).apply();
+        for (int id : ids) WidgetOpt.forget(c, id);
     }
 
     @Override
@@ -143,30 +145,53 @@ public class PortWidget extends AppWidgetProvider {
         m.notifyAppWidgetViewDataChanged(ids, R.id.w_list);
     }
 
-    static RemoteViews build(Context c, int wid) {
+    static RemoteViews build(Context c, int wid) { return build(c, wid, WidgetOpt.load(c, wid)); }
+
+    static RemoteViews build(Context c, int wid, WidgetOpt o) {
         RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_port);
-        Intent open = new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP);
-        PendingIntent po = PendingIntent.getActivity(c, 0, open, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        v.setOnClickPendingIntent(R.id.w_head, po);
-        PendingIntent pt = PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class).setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP),
-                PendingIntent.FLAG_MUTABLE | PendingIntent.FLAG_UPDATE_CURRENT);
-        v.setPendingIntentTemplate(R.id.w_list, pt);
-        Intent ref = new Intent(c, PortWidget.class).setAction(REFRESH);
-        v.setOnClickPendingIntent(R.id.w_ref, PendingIntent.getBroadcast(c, 1, ref, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
-        Intent tog = new Intent(c, PortWidget.class).setAction(TOGGLE).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid)
-                .setData(Uri.parse("aiof://currency/" + wid));
-        v.setOnClickPendingIntent(R.id.w_cur, PendingIntent.getBroadcast(c, 3, tog, PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT));
+        int fl = Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TOP;
+        int im = PendingIntent.FLAG_IMMUTABLE | PendingIntent.FLAG_UPDATE_CURRENT;
+        v.setOnClickPendingIntent(R.id.w_head, PendingIntent.getActivity(c, 0, new Intent(c, MainActivity.class).setFlags(fl), im));
+        v.setPendingIntentTemplate(R.id.w_list, PendingIntent.getActivity(c, 2, new Intent(c, MainActivity.class).setFlags(fl),
+                (Build.VERSION.SDK_INT >= 31 ? PendingIntent.FLAG_MUTABLE : 0) | PendingIntent.FLAG_UPDATE_CURRENT));
+        v.setOnClickPendingIntent(R.id.w_ref, PendingIntent.getBroadcast(c, 1, new Intent(c, PortWidget.class).setAction(REFRESH), im));
+        v.setOnClickPendingIntent(R.id.w_cur, PendingIntent.getBroadcast(c, 3, new Intent(c, PortWidget.class).setAction(TOGGLE)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid).setData(Uri.parse("aiof://currency/" + wid)), im));
+        v.setOnClickPendingIntent(R.id.w_set, PendingIntent.getActivity(c, 4, new Intent(c, WidgetConfig.class)
+                .putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid).setData(Uri.parse("aiof://settings/" + wid))
+                .setFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK), im));
         Intent svc = new Intent(c, WidgetListService.class).putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, wid);
         svc.setData(Uri.parse(svc.toUri(Intent.URI_INTENT_SCHEME)));
         v.setRemoteAdapter(R.id.w_list, svc);
         v.setEmptyView(R.id.w_list, R.id.w_empty);
-        Sum s = compute(c, wid);
+
+        v.setImageViewResource(R.id.w_bg, o.bg == WidgetOpt.NAVY ? R.drawable.widget_bg : R.drawable.widget_solid);
+        v.setInt(R.id.w_bg, "setColorFilter", o.bg == WidgetOpt.NAVY ? 0 : (0xFF000000 | o.bg));
+        v.setInt(R.id.w_bg, "setImageAlpha", o.opacity * 255 / 100);
+        for (int id : new int[]{R.id.w_title, R.id.w_at, R.id.w_year, R.id.w_fx, R.id.w_empty, R.id.w_ref, R.id.w_set}) v.setTextColor(id, o.muted());
+        v.setTextColor(R.id.w_total, o.ink());
+        v.setTextColor(R.id.w_cur, o.ink());
+
+        Sum s = compute(c, o);
         v.setTextViewText(R.id.w_title, s.title);
         v.setTextViewText(R.id.w_at, s.at);
+        boolean cols = s.ok && o.head && !o.cols.isEmpty() && !s.rows.isEmpty();
+        v.setViewVisibility(R.id.w_cols, cols ? View.VISIBLE : View.GONE);
+        if (cols) {
+            v.removeAllViews(R.id.w_cols);
+            RemoteViews h = new RemoteViews(c.getPackageName(), R.layout.widget_row_head);
+            h.setTextViewText(R.id.r_name, o.port.equals("all") ? "พอร์ต" : "ชื่อ");
+            h.setTextColor(R.id.r_name, o.muted());
+            for (int i = 0; i < WidgetOpt.COLS.length; i++) {
+                h.setViewVisibility(COL_ID[i], o.cols.contains(WidgetOpt.COLS[i]) ? View.VISIBLE : View.GONE);
+                h.setTextColor(COL_ID[i], o.muted());
+            }
+            v.addView(R.id.w_cols, h);
+        }
         if (s.ok) {
             v.setTextViewText(R.id.w_total, s.usd > 0 ? "$" + money(s.tv, s.usd) : F0.format(s.tv) + " ฿");
-            v.setTextViewText(R.id.w_pl, (s.tv - s.tc >= 0 ? "+" : "") + money(s.tv - s.tc, s.usd) + " (" + String.format(Locale.US, "%.2f", s.tc > 0 ? (s.tv - s.tc) / s.tc * 100 : 0) + "%)");
-            v.setTextColor(R.id.w_pl, s.tv >= s.tc ? GREEN : PINK);
+            v.setTextViewText(R.id.w_pl, signed(s.tv - s.tc, s.usd) + " (" + String.format(Locale.US, "%.2f", s.tc > 0 ? (s.tv - s.tc) / s.tc * 100 : 0) + "%)");
+            v.setTextColor(R.id.w_pl, s.tv >= s.tc ? o.up() : o.down());
             v.setTextViewText(R.id.w_year, s.yl + ": " + (s.usd > 0 ? "$" + money(s.inv, s.usd) : F0.format(s.inv) + " ฿"));
             v.setTextViewText(R.id.w_empty, "ยังไม่มีรายการ");
             v.setTextViewText(R.id.w_fx, s.usd > 0 ? "$1 = " + F2.format(s.rate) + " ฿" : "");
@@ -174,11 +199,31 @@ public class PortWidget extends AppWidgetProvider {
             v.setViewVisibility(R.id.w_cur, s.rate > 0 ? View.VISIBLE : View.GONE);
         } else {
             v.setTextViewText(R.id.w_total, "เปิดแอปเพื่อโหลดข้อมูล");
-            v.setTextViewText(R.id.w_pl, "");
-            v.setTextViewText(R.id.w_year, "");
-            v.setTextViewText(R.id.w_empty, "");
-            v.setTextViewText(R.id.w_fx, "");
+            for (int id : new int[]{R.id.w_pl, R.id.w_year, R.id.w_empty, R.id.w_fx}) v.setTextViewText(id, "");
             v.setViewVisibility(R.id.w_cur, View.GONE);
+        }
+        return v;
+    }
+
+    static final int[] COL_ID = {R.id.r_share, R.id.r_price, R.id.r_units, R.id.r_cost, R.id.r_val, R.id.r_pl, R.id.r_pct};
+
+    static String signed(double thb, double usd) { return (thb >= 0 ? "+" : "") + money(thb, usd); }
+
+    static RemoteViews row(Context c, Row r, Sum s, WidgetOpt o) {
+        RemoteViews v = new RemoteViews(c.getPackageName(), R.layout.widget_row);
+        int pc = r.val >= r.cost ? o.up() : o.down();
+        String[] t = {
+            s.tv > 0 ? String.format(Locale.US, "%.0f%%", r.val / s.tv * 100) : "",
+            r.price > 0 ? ("USD".equals(r.cur) ? "$" : "") + new DecimalFormat(r.price < 100 && !"USD".equals(r.cur) ? "#,##0.00##" : "#,##0.00").format(r.price) : "–",
+            r.units > 0 ? new DecimalFormat(r.units >= 1000 ? "#,##0" : "#,##0.##").format(r.units) : "–",
+            money(r.cost, s.usd), money(r.val, s.usd), signed(r.val - r.cost, s.usd), pct(r.val, r.cost)};
+        int[] col = {o.muted(), o.ink(), o.muted(), o.muted(), o.ink(), pc, pc};
+        v.setTextViewText(R.id.r_name, r.name);
+        v.setTextColor(R.id.r_name, o.ink());
+        for (int i = 0; i < COL_ID.length; i++) {
+            v.setViewVisibility(COL_ID[i], o.cols.contains(WidgetOpt.COLS[i]) ? View.VISIBLE : View.GONE);
+            v.setTextViewText(COL_ID[i], t[i]);
+            v.setTextColor(COL_ID[i], col[i]);
         }
         return v;
     }
