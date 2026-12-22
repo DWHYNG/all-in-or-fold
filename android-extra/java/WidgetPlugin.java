@@ -12,8 +12,9 @@ public class WidgetPlugin extends Plugin {
     public void update(PluginCall call) {
         String data = call.getString("data", "");
         Context c = getContext();
-        c.getSharedPreferences("aiof_widget", Context.MODE_PRIVATE).edit().putString("data", data).apply();
+        Updater.prefs(c).edit().putString("data", data).apply();
         PortWidget.refreshAll(c);
+        PriceJob.schedule(c);
         call.resolve();
     }
 }

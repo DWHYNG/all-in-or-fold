@@ -4,7 +4,13 @@ r='''        <receiver android:name=".PortWidget" android:exported="false" andro
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE"/></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/port_widget_info"/>
         </receiver>
+        <activity android:name=".WidgetConfig" android:exported="true" android:label="เลือกพอร์ต" android:theme="@android:style/Theme.Material.Dialog">
+            <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
+        </activity>
+        <service android:name=".PriceJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
 '''
 if '.PortWidget' not in s:
     s=s.replace('</application>',r+'    </application>',1)
+if 'RECEIVE_BOOT_COMPLETED' not in s:
+    s=s.replace('</manifest>','    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n</manifest>',1)
 open(p,'w').write(s)
