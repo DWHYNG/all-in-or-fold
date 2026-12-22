@@ -7,6 +7,7 @@ r='''        <receiver android:name=".PortWidget" android:exported="false" andro
         <activity android:name=".WidgetConfig" android:exported="true" android:label="เลือกพอร์ต" android:theme="@android:style/Theme.Material.Dialog">
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_CONFIGURE"/></intent-filter>
         </activity>
+        <service android:name=".WidgetListService" android:permission="android.permission.BIND_REMOTEVIEWS" android:exported="false"/>
         <service android:name=".PriceJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="false"/>
 '''
 if '.PortWidget' not in s:
