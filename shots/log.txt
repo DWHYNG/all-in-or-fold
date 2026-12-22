@@ -1,20 +1,28 @@
-12-22 05:45:35.484   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:45:35.738  3517  3517 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
-12-22 05:45:38.671   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:45:41.248   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:45:44.953  4169  4169 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
-12-22 05:45:48.482   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:45:53.943  4646  4646 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
-12-22 05:45:58.570   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:45:58.674   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:46:02.967  4856  4856 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
-12-22 05:46:03.156   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:46:03.535   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:46:03.945   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:46:05.653   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:46:06.845   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:46:07.519   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:46:07.938   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
-12-22 05:46:11.685  5064  5064 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
-12-22 05:46:22.048   521   604 I ActivityManager: Broadcasting: Intent { act=com.dwhyng.allinorfold.WIDGET_REFRESH flg=0x400000 cmp=com.dwhyng.allinorfold/.PortWidget }
-12-22 05:46:22.049   521   604 I ActivityManager: Enqueued broadcast Intent { act=com.dwhyng.allinorfold.WIDGET_REFRESH flg=0x400000 cmp=com.dwhyng.allinorfold/.PortWidget }: 0
+12-22 05:50:17.815   518   545 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:50:17.848   518   545 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:50:18.094   518   545 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:50:18.447  3341  3341 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:50:19.221   518   545 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:50:19.433   518   545 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:50:19.526   518   545 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:50:26.584  4087  4087 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:50:34.445  4575  4575 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:50:44.924  4956  4956 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 05:50:44.936  4956  4956 I AndroidRuntime: Using default boot image
+12-22 05:50:44.936  4956  4956 I AndroidRuntime: Leaving lock profiling enabled
+12-22 05:50:45.075  4956  4956 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 05:50:46.260  4956  4956 D AndroidRuntime: Shutting down VM
+12-22 05:50:47.214  4575  4575 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:50:48.358  5348  5348 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 05:50:48.369  5348  5348 I AndroidRuntime: Using default boot image
+12-22 05:50:48.369  5348  5348 I AndroidRuntime: Leaving lock profiling enabled
+12-22 05:50:48.527  5348  5348 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 05:50:49.619  5348  5348 D AndroidRuntime: Shutting down VM
+12-22 05:50:50.568  4575  4575 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:50:51.902  5511  5511 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-22 05:50:51.907  5511  5511 I AndroidRuntime: Using default boot image
+12-22 05:50:51.907  5511  5511 I AndroidRuntime: Leaving lock profiling enabled
+12-22 05:50:52.018  5511  5511 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-22 05:50:53.108  5511  5511 D AndroidRuntime: Shutting down VM
+12-22 05:50:56.187   518  1082 I ActivityManager: Broadcasting: Intent { act=com.dwhyng.allinorfold.WIDGET_REFRESH flg=0x400000 cmp=com.dwhyng.allinorfold/.PortWidget }
+12-22 05:50:56.191   518  1082 I ActivityManager: Enqueued broadcast Intent { act=com.dwhyng.allinorfold.WIDGET_REFRESH flg=0x400000 cmp=com.dwhyng.allinorfold/.PortWidget }: 0

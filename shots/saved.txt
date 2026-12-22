@@ -1,0 +1,8 @@
+    <boolean name="hd_5" value="true" />
+    <int name="op_5" value="50" />
+    <string name="w_5">a</string>
+    <int name="tx_5" value="0" />
+    <int name="bg_5" value="-1" />
+    <string name="cols_5">share,val,pct,</string>
+    <boolean name="usd_5" value="false" />
+      topResumedActivity=ActivityRecord{9d6b0 u0 com.google.android.apps.nexuslauncher/.NexusLauncherActivity t8}
