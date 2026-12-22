@@ -16,9 +16,9 @@ public class WidgetListService extends RemoteViewsService {
         final Context c = getApplicationContext();
         return new RemoteViewsFactory() {
             List<PortWidget.Row> rows = new ArrayList<>();
-            double total = 0;
+            double total = 0, usd = 0;
             public void onCreate() { }
-            public void onDataSetChanged() { PortWidget.Sum s = PortWidget.compute(c, wid); rows = s.rows; total = s.tv; }
+            public void onDataSetChanged() { PortWidget.Sum s = PortWidget.compute(c, wid); rows = s.rows; total = s.tv; usd = s.usd; }
             public void onDestroy() { rows.clear(); }
             public int getCount() { return rows.size(); }
             public RemoteViews getViewAt(int i) {
@@ -27,7 +27,7 @@ public class WidgetListService extends RemoteViewsService {
                 PortWidget.Row r = rows.get(i);
                 v.setTextViewText(R.id.r_name, r.name);
                 v.setTextViewText(R.id.r_share, total > 0 ? String.format(java.util.Locale.US, "%.0f%%", r.val / total * 100) : "");
-                v.setTextViewText(R.id.r_val, PortWidget.F0.format(r.val));
+                v.setTextViewText(R.id.r_val, PortWidget.money(r.val, usd));
                 v.setTextViewText(R.id.r_pct, PortWidget.pct(r.val, r.cost));
                 v.setTextColor(R.id.r_pct, r.val >= r.cost ? PortWidget.GREEN : PortWidget.PINK);
                 v.setOnClickFillInIntent(R.id.r_root, new Intent());

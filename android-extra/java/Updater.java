@@ -2,6 +2,7 @@ package com.dwhyng.allinorfold;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.util.Log;
 import java.io.BufferedReader;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
@@ -9,9 +10,15 @@ import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Locale;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
@@ -69,43 +76,63 @@ public class Updater {
         return rp;
     }
 
+    /** Always redraws, so a failed fetch never leaves "updating" on screen. */
+    static void refreshSafe(Context c) {
+        try { refresh(c); } catch (Exception e) { Log.w("PortWidget", "refresh failed", e); }
+        PortWidget.refreshAll(c);
+    }
+
     static synchronized void refresh(Context c) throws Exception {
         String raw = prefs(c).getString("data", "");
         if (raw.isEmpty()) return;
         JSONObject d = new JSONObject(raw);
+        final Map<String, String> kinds = new HashMap<>();
         JSONArray hold = d.optJSONArray("hold");
-        Map<String, Double> got = new HashMap<>();
         if (hold != null) for (int i = 0; i < hold.length(); i++) {
             JSONObject h = hold.getJSONObject(i);
             String url = h.optString("url", "");
-            if (url.isEmpty() || h.optBoolean("m")) continue;
-            Double np = got.get(url);
-            if (np == null) {
-                np = 0.0;
-                try { String b = get(url); if (b != null) np = parse(h.optString("k"), b); } catch (Exception ignored) { }
-                got.put(url, np);
-            }
+            if (!url.isEmpty() && !h.optBoolean("m")) kinds.put(url, h.optString("k"));
+        }
+        Set<String> curs = new HashSet<>();
+        curs.add("USD");
+        JSONObject fx0 = d.optJSONObject("fx");
+        if (fx0 != null) for (Iterator<String> it = fx0.keys(); it.hasNext(); ) curs.add(it.next());
+        for (String cur : curs) kinds.put(fxUrl(cur), "y");
+
+        final Map<String, Double> got = new ConcurrentHashMap<>();
+        ExecutorService ex = Executors.newFixedThreadPool(6);
+        for (final Map.Entry<String, String> e : kinds.entrySet()) ex.execute(() -> {
+            try {
+                String b = get(e.getKey());
+                double p = b == null ? 0 : parse(e.getValue(), b);
+                if (p > 0) got.put(e.getKey(), p);
+            } catch (Exception ignored) { }
+        });
+        ex.shutdown();
+        ex.awaitTermination(50, TimeUnit.SECONDS);
+        ex.shutdownNow();
+        if (got.isEmpty()) return;
+
+        // Re-read: the app may have saved newer holdings while prices were loading.
+        d = new JSONObject(prefs(c).getString("data", raw));
+        hold = d.optJSONArray("hold");
+        if (hold != null) for (int i = 0; i < hold.length(); i++) {
+            JSONObject h = hold.getJSONObject(i);
+            Double np = got.get(h.optString("url", ""));
+            if (np == null || h.optBoolean("m")) continue;
             double old = h.optDouble("p", 0);
-            if (np > 0 && (old <= 0 || (np / old < 3 && np / old > 1.0 / 3))) h.put("p", np);
+            if (old <= 0 || (np / old < 3 && np / old > 1.0 / 3)) h.put("p", np.doubleValue());
         }
         JSONObject fx = d.optJSONObject("fx");
-        if (fx != null) {
-            Iterator<String> it = fx.keys();
-            java.util.List<String> keys = new java.util.ArrayList<>();
-            while (it.hasNext()) keys.add(it.next());
-            for (String cur : keys) {
-                try {
-                    String b = get("https://query1.finance.yahoo.com/v8/finance/chart/" + cur + "THB=X?range=1d&interval=1d");
-                    if (b != null) {
-                        double r = new JSONObject(b).getJSONObject("chart").getJSONArray("result").getJSONObject(0).getJSONObject("meta").optDouble("regularMarketPrice", 0);
-                        double old = fx.optDouble(cur, 0);
-                        if (r > 0 && (old <= 0 || (r / old < 1.5 && r / old > 0.66))) fx.put(cur, r);
-                    }
-                } catch (Exception ignored) { }
-            }
+        if (fx == null) { fx = new JSONObject(); d.put("fx", fx); }
+        for (String cur : curs) {
+            Double r = got.get(fxUrl(cur));
+            double old = fx.optDouble(cur, 0);
+            if (r != null && (old <= 1 || (r / old < 1.5 && r / old > 0.66))) fx.put(cur, r.doubleValue());
         }
-        if (!got.isEmpty() || fx != null) d.put("at", new SimpleDateFormat("d/M HH:mm", Locale.US).format(new Date()));
+        d.put("at", new SimpleDateFormat("d/M HH:mm", Locale.US).format(new Date()));
         prefs(c).edit().putString("data", d.toString()).apply();
-        PortWidget.refreshAll(c);
     }
+
+    static String fxUrl(String cur) { return "https://query1.finance.yahoo.com/v8/finance/chart/" + cur + "THB=X?range=1d&interval=1d"; }
 }

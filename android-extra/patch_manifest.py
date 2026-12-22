@@ -12,6 +12,9 @@ r='''        <receiver android:name=".PortWidget" android:exported="false" andro
 '''
 if '.PortWidget' not in s:
     s=s.replace('</application>',r+'    </application>',1)
+if 'ACCESS_NETWORK_STATE' not in s:
+    # Android 14+ rejects network-constrained jobs without this permission
+    s=s.replace('</manifest>','    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE"/>\n</manifest>',1)
 if 'RECEIVE_BOOT_COMPLETED' not in s:
     s=s.replace('</manifest>','    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED"/>\n</manifest>',1)
 open(p,'w').write(s)

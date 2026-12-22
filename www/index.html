@@ -985,7 +985,7 @@ function renderHome(){
   const R=tc.R,inc=+tc.inp.income||Infinity;
   const more=[['RMF',Math.max(0,tc.rmfLim-tc.buy.RMF)],[R.TESGX==='withTESG'?'Thai ESG/ESGX':'Thai ESG',Math.max(0,tc.tLim-tc.tBase)],['ประกันชีวิต',Math.max(0,100000-tc.health-tc.buy.INS_LIFE)],['ประกันบำนาญ',Math.max(0,tc.penLim-tc.pen)]];
   $('h-tax').hidden=true;
-  try{const W=isNative&&window.Capacitor?.Plugins?.PortWidget;if(W){const d=new Date(),hold=[],fx={};
+  try{const W=isNative&&window.Capacitor?.Plugins?.PortWidget;if(W){const d=new Date(),hold=[],fx={};const ur=fxNow('USD');if(ur>1)fx.USD=ur;
     for(const p of S.ports)for(const h of holdings(S.all.filter(t=>(t.pid||'main')===p.id))){if(h.units<1e-9)continue;
       const man=MANUAL.test(h.type),pr=priceAt(h.symbol,'9999');let L=null;if(!man){try{L=latestUrl(h.symbol,{type:h.type,currency:h.currency})}catch(e){}}
       if(h.currency!=='THB')fx[h.currency]=fxNow(h.currency);

@@ -6,6 +6,8 @@ import android.app.job.JobScheduler;
 import android.app.job.JobService;
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Build;
+import android.util.Log;
 
 public class PriceJob extends JobService {
     static final int PERIODIC = 4101, NOW = 4102;
@@ -19,16 +21,21 @@ public class PriceJob extends JobService {
                     .setPeriodic(30 * 60 * 1000L)
                     .setPersisted(true)
                     .build());
-        } catch (Exception ignored) { }
+        } catch (Exception e) { Log.w("PortWidget", "periodic job refused", e); }
     }
 
-    static void runNow(Context c) {
+    /** Returns false when Android refused the job, so the caller can fetch directly. */
+    static boolean runNow(Context c) {
         try {
             JobScheduler js = c.getSystemService(JobScheduler.class);
-            js.schedule(new JobInfo.Builder(NOW, new ComponentName(c, PriceJob.class))
-                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY)
-                    .build());
-        } catch (Exception ignored) { }
+            JobInfo.Builder b = new JobInfo.Builder(NOW, new ComponentName(c, PriceJob.class))
+                    .setRequiredNetworkType(JobInfo.NETWORK_TYPE_ANY);
+            if (Build.VERSION.SDK_INT >= 31) b.setExpedited(true);
+            return js.schedule(b.build()) == JobScheduler.RESULT_SUCCESS;
+        } catch (Exception e) {
+            Log.w("PortWidget", "refresh job refused", e);
+            return false;
+        }
     }
 
     static void cancelAll(Context c) {
@@ -38,7 +45,7 @@ public class PriceJob extends JobService {
     @Override
     public boolean onStartJob(final JobParameters params) {
         new Thread(() -> {
-            try { Updater.refresh(getApplicationContext()); } catch (Exception ignored) { }
+            Updater.refreshSafe(getApplicationContext());
             jobFinished(params, false);
         }).start();
         return true;
