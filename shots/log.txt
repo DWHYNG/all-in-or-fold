@@ -1,0 +1,20 @@
+12-22 05:45:35.484   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:45:35.738  3517  3517 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:45:38.671   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:45:41.248   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:45:44.953  4169  4169 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:45:48.482   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:45:53.943  4646  4646 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:45:58.570   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:45:58.674   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:46:02.967  4856  4856 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:46:03.156   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:46:03.535   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:46:03.945   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:46:05.653   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:46:06.845   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:46:07.519   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:46:07.938   521   555 D AppWidgetServiceImpl: Provider info from ComponentInfo{com.dwhyng.allinorfold/com.dwhyng.allinorfold.PortWidget} won't be persisted.
+12-22 05:46:11.685  5064  5064 E RemoteViews: setRemoteAdapter can only be used for AppWidgets (root id: 2131230927)
+12-22 05:46:22.048   521   604 I ActivityManager: Broadcasting: Intent { act=com.dwhyng.allinorfold.WIDGET_REFRESH flg=0x400000 cmp=com.dwhyng.allinorfold/.PortWidget }
+12-22 05:46:22.049   521   604 I ActivityManager: Enqueued broadcast Intent { act=com.dwhyng.allinorfold.WIDGET_REFRESH flg=0x400000 cmp=com.dwhyng.allinorfold/.PortWidget }: 0

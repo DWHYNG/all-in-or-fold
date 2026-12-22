@@ -1,0 +1,14 @@
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+    <int name="bg_8" value="-16777216" />
+    <int name="bg_6" value="-1" />
+    <string name="data">{&quot;at&quot;:&quot;22\/12 05:46&quot;,&quot;yl&quot;:&quot;ลงทุนปี 2569&quot;,&quot;fx&quot;:{&quot;USD&quot;:34.12},&quot;hold&quot;:[{&quot;s&quot;:&quot;DEMO1&quot;,&quot;pid&quot;:&quot;a&quot;,&quot;u&quot;:10,&quot;cn&quot;:1000,&quot;cur&quot;:&quot;USD&quot;,&quot;p&quot;:95,&quot;m&quot;:false,&quot;k&quot;:&quot;y&quot;,&quot;url&quot;:&quot;&quot;},{&quot;s&quot;:&quot;DEMO2&quot;,&quot;pid&quot;:&quot;a&quot;,&quot;u&quot;:20,&quot;cn&quot;:2000,&quot;cur&quot;:&quot;USD&quot;,&quot;p&quot;:100,&quot;m&quot;:false,&quot;k&quot;:&quot;y&quot;,&quot;url&quot;:&quot;&quot;},{&quot;s&quot;:&quot;DEMO3&quot;,&quot;pid&quot;:&quot;a&quot;,&quot;u&quot;:30,&quot;cn&quot;:3000,&quot;cur&quot;:&quot;USD&quot;,&quot;p&quot;:105,&quot;m&quot;:false,&quot;k&quot;:&quot;y&quot;,&quot;url&quot;:&quot;&quot;},{&quot;s&quot;:&quot;DEMO4&quot;,&quot;pid&quot;:&quot;a&quot;,&quot;u&quot;:40,&quot;cn&quot;:4000,&quot;cur&quot;:&quot;USD&quot;,&quot;p&quot;:110,&quot;m&quot;:false,&quot;k&quot;:&quot;y&quot;,&quot;url&quot;:&quot;&quot;},{&quot;s&quot;:&quot;DEMO5&quot;,&quot;pid&quot;:&quot;a&quot;,&quot;u&quot;:50,&quot;cn&quot;:5000,&quot;cur&quot;:&quot;USD&quot;,&quot;p&quot;:115,&quot;m&quot;:false,&quot;k&quot;:&quot;y&quot;,&quot;url&quot;:&quot;&quot;},{&quot;s&quot;:&quot;MSFT&quot;,&quot;pid&quot;:&quot;a&quot;,&quot;u&quot;:1,&quot;cn&quot;:400,&quot;cur&quot;:&quot;USD&quot;,&quot;p&quot;:458.76,&quot;m&quot;:false,&quot;k&quot;:&quot;y&quot;,&quot;url&quot;:&quot;https:\/\/query1.finance.yahoo.com\/v8\/finance\/chart\/MSFT?range=1d&amp;interval=15m&quot;},{&quot;s&quot;:&quot;DEMO-LONGNAME-RMF&quot;,&quot;pid&quot;:&quot;b&quot;,&quot;u&quot;:1000,&quot;cn&quot;:10000,&quot;cur&quot;:&quot;THB&quot;,&quot;p&quot;:12.3456,&quot;m&quot;:false,&quot;k&quot;:&quot;f&quot;,&quot;url&quot;:&quot;&quot;}],&quot;ports&quot;:[{&quot;id&quot;:&quot;a&quot;,&quot;n&quot;:&quot;🇺🇸 Demo A&quot;,&quot;inv&quot;:10000},{&quot;id&quot;:&quot;b&quot;,&quot;n&quot;:&quot;📦 Demo B&quot;,&quot;inv&quot;:10000}]}</string>
+    <string name="cols_6">price,val,pl,pct,</string>
+    <string name="cols_7">units,val,pct,</string>
+    <boolean name="usd_6" value="true" />
+    <string name="w_5">a</string>
+    <int name="op_7" value="0" />
+    <string name="w_7">a</string>
+    <int name="op_8" value="50" />
+    <string name="w_6">a</string>
+</map>
