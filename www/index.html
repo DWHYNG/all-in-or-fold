@@ -14,6 +14,7 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="vault.js?v=1"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;600;700&family=IBM+Plex+Sans+Thai:wght@300;400;600&display=swap" rel="stylesheet">
 <style>
@@ -149,6 +150,14 @@ th,td{padding:5px 6px}
 .pie-l em{font-style:normal;color:var(--mut);font-size:12px;min-width:5.5em;text-align:right}
 @media(max-width:600px){.pie-w{grid-template-columns:1fr;gap:10px}.pie-svg{max-width:190px;margin:0 auto;display:block}.pie-l li{font-size:13px}}
 </style>
+<style id="ask-css">
+.ask{border:1px solid var(--line);border-radius:22px;padding:20px;background:var(--p2);color:var(--ink);width:min(440px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+.ask::backdrop{background:#000a}.ask h2{margin:0 0 8px;font-size:20px}.ask p{margin:8px 0}
+.ask .code{font:700 19px/1.6 ui-monospace,monospace;text-align:center;background:var(--p3);border:1px solid var(--line);border-radius:12px;padding:12px 8px;margin:12px 0;user-select:all;overflow-wrap:anywhere}
+.ask .two2{grid-template-columns:1fr 1fr}.ask .wide{width:100%;margin-top:10px}.ask button:disabled{opacity:.45}
+.ask .ck{display:flex;gap:10px;align-items:center;margin:14px 0 4px;color:var(--ink);font-size:15px}.ask .ck input{width:22px;height:22px;min-height:0;flex:none}
+.ask details{margin-top:14px;font-size:14px}.ask summary{color:var(--sky);cursor:pointer}
+</style>
 <style id="theme-css">
 .hd{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .hd h1{margin:0;min-width:0}
@@ -222,6 +231,7 @@ window.Theme=(function(){
 <dialog id="setdlg" aria-label="ตั้งค่า">
   <div class="sd-h"><b>⚙️ ตั้งค่า</b><button type="button" id="sd-x" aria-label="ปิด">✕</button></div>
   <div class="sd-a"><span><small class="mut">เข้าสู่ระบบด้วย</small><br><span id="sd-em"></span></span><button type="button" id="sd-out">ออกจากระบบ</button></div>
+  <h3>🔒 ความปลอดภัย</h3><p class="mut" style="margin:0 0 8px">ข้อมูลพอร์ตเข้ารหัสในเครื่องก่อนส่งขึ้นระบบ เจ้าของแอปเปิดอ่านไม่ได้ แต่เห็นอีเมล เวลาเข้าใช้ และจำนวนรายการ</p><button type="button" id="sd-code" style="width:100%">🔑 สร้างรหัสกู้คืนใหม่</button>
   <h3>สีพื้นหลัง</h3><div id="th-sw"></div><p class="mut" id="th-nm" style="margin:8px 0 4px"></p>
   <label>เฉดสี<input type="range" id="th-h" max="360"></label><label>ความสด<input type="range" id="th-s" max="100"></label><label>ความสว่าง<input type="range" id="th-v" max="100"></label>
   <h3>ความทึบของกล่อง <span class="mut" id="th-opn"></span></h3><div class="sg" id="th-op"><button type="button" data-v="0">ใส</button><button type="button" data-v="50">ขุ่น</button><button type="button" data-v="100">ทึบ</button></div><input type="range" id="th-o" max="100" aria-label="ความทึบของกล่อง">
@@ -287,7 +297,7 @@ label input,label select{margin-top:4px}
 <div id="login" hidden><form class="box" id="lg">
   <h2 style="display:flex;gap:12px;align-items:center"><img src="icon-192.png" alt="" width="44" height="44">All in or Fold</h2><p class="mut" style="margin:0 0 8px">เข้าสู่ระบบเพื่อซิงก์ข้อมูลทุกเครื่อง</p>
   <label>อีเมล<input type="email" id="lg-email" autocomplete="username" required></label>
-  <label>รหัสผ่าน (อย่างน้อย 6 ตัว)<input type="password" id="lg-pass" autocomplete="current-password" required minlength="6"></label>
+  <label>รหัสผ่าน <small>(สมัครใหม่ใช้อย่างน้อย 10 ตัว)</small><input type="password" id="lg-pass" autocomplete="current-password" required minlength="6"></label>
   <div class="row"><button class="pk" type="submit" id="lg-in">เข้าสู่ระบบ</button><button type="button" id="lg-up">สมัครใหม่</button></div>
   <div class="row" style="justify-content:space-between"><button type="button" id="lg-reset" style="background:none;border:0;color:var(--sky);padding:0;min-height:0">ลืมรหัสผ่าน</button></div>
   <p id="lg-msg" class="mut" style="min-height:1.5em"></p>
@@ -512,22 +522,118 @@ const isNative=!!window.Capacitor?.isNativePlatform?.();
 const PROXY='';
 const clean=o=>JSON.parse(JSON.stringify(o));
 const authErr=e=>({'auth/invalid-credential':'อีเมลหรือรหัสผ่านไม่ถูกต้อง','auth/wrong-password':'รหัสผ่านไม่ถูกต้อง','auth/user-not-found':'ไม่พบบัญชีนี้ กด "สมัครใหม่"','auth/email-already-in-use':'อีเมลนี้สมัครแล้ว กด "เข้าสู่ระบบ"','auth/weak-password':'รหัสผ่านต้องมีอย่างน้อย 6 ตัว','auth/invalid-email':'รูปแบบอีเมลไม่ถูกต้อง','auth/network-request-failed':'เชื่อมต่ออินเทอร์เน็ตไม่ได้','auth/too-many-requests':'ลองผิดหลายครั้ง รอสักครู่แล้วลองใหม่','auth/unauthorized-domain':'โดเมนนี้ยังไม่ได้รับอนุญาตใน Firebase'}[e.code]||e.message);
-let AUTH=null,USER=null;
+let AUTH=null,USER=null,PW='',LEAVING=false;
+/* ---------- encryption keys ---------- */
+const devKey={k:()=>'aiof_mk_'+USER.uid,get(){try{const v=localStorage.getItem(this.k());return v?Vault.unb(v):null}catch(e){return null}},set(m){try{localStorage.setItem(this.k(),Vault.b64(m))}catch(e){}},del(){try{localStorage.removeItem(this.k())}catch(e){}}};
+const keyDoc=()=>firebase.firestore().doc('users/'+USER.uid+'/meta/keys');
+const inTime=(p,ms,m)=>Promise.race([p,sleep(ms).then(()=>{throw new Error(m||'เชื่อมต่อระบบไม่ได้ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่')})]);
+const wA=()=>USER.uid+'/password',rA=()=>USER.uid+'/recovery';
+async function loginAgain(msg){try{sessionStorage.setItem('aiof_msg',msg)}catch(e){}await AUTH.signOut();return new Promise(()=>{})}
+/* Opens a dialog that stays until fn calls done(value). */
+function askBox(html,fn){return new Promise(res=>{const d=document.createElement('dialog');d.className='ask';d.innerHTML=html;document.body.append(d);let ok=false;const done=v=>{ok=true;d.close();d.remove();res(v)};
+  d.addEventListener('cancel',e=>e.preventDefault());d.addEventListener('close',()=>{if(!ok)d.showModal()});d.showModal();fn(i=>d.querySelector('#'+i),done)})}
+async function saveText(name,txt){
+  const P=window.Capacitor?.Plugins;
+  if(isNative&&P?.Filesystem&&P.Share){const w=await P.Filesystem.writeFile({path:name,data:txt,directory:'CACHE',encoding:'utf8'});await P.Share.share({title:name,url:w.uri,dialogTitle:'เก็บรหัสกู้คืน'});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
+}
+/* Shows a fresh recovery code; it replaces the old one only when the person confirms having kept it. */
+async function giveCode(master,cancel){
+  const code=Vault.newCode();
+  return askBox(`<h2>🔑 เก็บรหัสกู้คืนนี้ไว้</h2><p>ข้อมูลพอร์ตของคุณถูกเข้ารหัส ถ้าลืมรหัสผ่าน ต้องใช้รหัสนี้ปลดล็อก <b>ไม่มีใครกู้ให้ได้ แม้แต่เจ้าของแอป</b></p>
+    <div class="code" id="ak-c">${code}</div><div class="sg two2"><button type="button" id="ak-cp">📋 คัดลอก</button><button type="button" id="ak-dl">⬇️ บันทึกไฟล์</button></div>
+    <label class="ck"><input type="checkbox" id="ak-ok"> ฉันเก็บรหัสกู้คืนไว้ในที่ปลอดภัยแล้ว</label><button type="button" class="pk wide" id="ak-go" disabled>ใช้งานต่อ</button>${cancel?'<button type="button" class="wide" id="ak-no">ยกเลิก ใช้รหัสเดิม</button>':''}<p class="mut" id="ak-m" role="status"></p>`,($,done)=>{
+    $('ak-cp').onclick=async()=>{try{await navigator.clipboard.writeText(code);$('ak-m').textContent='คัดลอกแล้ว'}catch(e){const g=getSelection(),n=document.createRange();n.selectNodeContents($('ak-c'));g.removeAllRanges();g.addRange(n);$('ak-m').textContent='คัดลอกเองไม่ได้ กดค้างที่รหัสเพื่อคัดลอก'}};
+    $('ak-dl').onclick=()=>saveText('AllInOrFold-recovery.txt','All in or Fold - รหัสกู้คืน\nบัญชี: '+(USER.email||'')+'\nรหัส: '+code+'\n\nใช้ปลดล็อกข้อมูลเมื่อลืมรหัสผ่าน อย่าส่งให้ใคร\n').catch(()=>{$('ak-m').textContent='บันทึกไฟล์ไม่สำเร็จ ใช้คัดลอกแทน'});
+    $('ak-ok').onchange=()=>{$('ak-go').disabled=!$('ak-ok').checked};
+    if(cancel)$('ak-no').onclick=()=>done(false);
+    $('ak-go').onclick=async()=>{$('ak-go').disabled=true;$('ak-m').textContent='กำลังบันทึก…';try{await inTime(keyDoc().update({wr:await Vault.wrap(master,Vault.cleanCode(code),rA())}),20000);done(true)}catch(e){$('ak-m').textContent='บันทึกไม่สำเร็จ: '+(e.message||e);$('ak-go').disabled=false}};
+  });
+}
+/* Creates the master key. The transaction stops two devices from creating different ones. */
+async function newVault(fs,replace){
+  const m=Vault.newMaster(),d={v:1,kid:await Vault.keyId(m),wp:await Vault.wrap(m,PW,wA())};
+  const made=await inTime(fs.runTransaction(async t=>{const x=await t.get(keyDoc());if(x.exists&&x.data().kid!==replace)return false;t.set(keyDoc(),d);return true}),25000);
+  return made?{m,d}:null;
+}
+async function unlock(fs){
+  if(!window.crypto?.subtle)throw new Error('เบราว์เซอร์นี้ไม่รองรับการเข้ารหัส');
+  let m=devKey.get(),d=null;
+  if(m||PW)status('🔒 กำลังปลดล็อกข้อมูล…');
+  try{const x=await inTime(keyDoc().get({source:'server'}),m&&!PW?6000:20000);d=x.exists?x.data():false}catch(e){if(!m)throw e}
+  if(d&&m&&await Vault.keyId(m)!==d.kid){m=null;devKey.del()} // data was restarted from another device
+  if(d===null)return Vault.open(m,USER.uid); // offline, key already on this device
+  if(!PW&&!m)return loginAgain(d?'ใส่รหัสผ่านอีกครั้งเพื่อปลดล็อกข้อมูล':'🔒 อัปเดตความปลอดภัย: ล็อกอินอีกครั้งเพื่อเข้ารหัสข้อมูลของคุณ');
+  if(d===false&&!m){const z=await newVault(fs);if(z){m=z.m;d=z.d}else d=(await inTime(keyDoc().get({source:'server'}),20000)).data()}
+  if(d===false)return Vault.open(m,USER.uid);
+  if(!m){
+    m=await Vault.unwrap(d.wp,PW,wA());
+    if(!m)m=await askCode(fs,d);
+  }else if(PW&&d.wp&&!await Vault.unwrap(d.wp,PW,wA())){
+    await inTime(keyDoc().update({wp:await Vault.wrap(m,PW,wA())}),20000).catch(()=>{}); // password was reset; this device still has the key
+  }
+  devKey.set(m);
+  if(!d.wr)await giveCode(m);
+  return Vault.open(m,USER.uid);
+}
+/* Password was reset elsewhere: the recovery code opens the data and the new password takes over. */
+function askCode(fs,d){return askBox(`<h2>🔒 ปลดล็อกข้อมูล</h2><p>รหัสผ่านถูกเปลี่ยน ใส่รหัสกู้คืนเพื่อเปิดข้อมูลเดิม ใส่ครั้งเดียว ครั้งต่อไปใช้แค่รหัสผ่านใหม่</p>
+  <input id="ar-c" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="XXXXX-XXXXX-XXXXX-XXXXX-XXXXX" aria-label="รหัสกู้คืน"><button type="button" class="pk wide" id="ar-go">ปลดล็อก</button><p class="mut" id="ar-m" role="status"></p>
+  <button type="button" class="wide" id="ar-out">ออกจากระบบ</button>
+  <details><summary>ไม่มีรหัสกู้คืนแล้ว</summary><p>ถ้ายังมีเครื่องอื่นที่เปิดแอปได้ ให้ไปที่ ⚙️ ในเครื่องนั้นแล้วสร้างรหัสกู้คืนใหม่ก่อน ถ้าไม่มี ต้องเริ่มใหม่ ซึ่งจะ<b>ลบข้อมูลเดิมถาวร</b> แล้วค่อยกู้จากไฟล์สำรอง</p><input id="ar-del" placeholder="พิมพ์ ลบ เพื่อยืนยัน" aria-label="พิมพ์ ลบ เพื่อยืนยัน"><button type="button" class="wide" id="ar-new" disabled>ลบข้อมูลเดิมและเริ่มใหม่</button></details>`,($,done)=>{
+  const say=t=>{$('ar-m').textContent=t};
+  $('ar-out').onclick=()=>{devKey.del();loginAgain('')};
+  $('ar-del').oninput=()=>{$('ar-new').disabled=$('ar-del').value.trim()!=='ลบ'};
+  $('ar-go').onclick=async()=>{const c=Vault.cleanCode($('ar-c').value);if(c.length!==25){say('รหัสกู้คืนต้องมี 25 ตัว ตอนนี้ใส่ '+c.length+' ตัว');return}
+    if(!d.wr){say('บัญชีนี้ยังไม่ได้บันทึกรหัสกู้คืน');return}
+    $('ar-go').disabled=true;say('กำลังตรวจ…');const m=await Vault.unwrap(d.wr,c,rA());
+    if(!m){say('รหัสกู้คืนไม่ถูกต้อง');$('ar-go').disabled=false;return}
+    try{await inTime(keyDoc().update({wp:await Vault.wrap(m,PW,wA())}),20000);done(m)}catch(e){say(e.message||String(e));$('ar-go').disabled=false}};
+  $('ar-new').onclick=async()=>{$('ar-new').disabled=true;say('กำลังเริ่มใหม่…');try{
+    const z=await newVault(fs,d.kid);if(!z)throw new Error('ข้อมูลเปลี่ยนจากเครื่องอื่น เปิดแอปใหม่อีกครั้ง');
+    for(const c of['tx','plans','prices','years','ports']){const q=await inTime(fs.collection('users/'+USER.uid+'/'+c).get({source:'server'}),20000);const L=q.docs.filter(x=>Vault.sealed(x.data()));for(let i=0;i<L.length;i+=300){const b=fs.batch();L.slice(i,i+300).forEach(x=>b.delete(x.ref));await inTime(b.commit(),30000)}}
+    Object.assign(d,z.d);delete d.wr;done(z.m)}catch(e){say(e.message||String(e));$('ar-new').disabled=false}};
+})}
 async function initStore(){
   firebase.initializeApp(CFG);AUTH=firebase.auth();const fs=firebase.firestore();
   try{fs.settings({experimentalAutoDetectLongPolling:true,merge:true})}catch(e){}
   try{await Promise.race([fs.enablePersistence({synchronizeTabs:true}),sleep(3000)])}catch(e){}
-  USER=await new Promise(res=>{AUTH.onAuthStateChanged(u=>{if(u){$('login').hidden=true;if(!USER)res(u)}else{$('login').hidden=false;if(USER)location.reload()}})});
+  USER=await new Promise(res=>{AUTH.onAuthStateChanged(u=>{if(u){$('login').hidden=true;if(!USER)res(u)}else{if(LEAVING)return;$('login').hidden=false;try{const m=sessionStorage.getItem('aiof_msg');if(m){$('lg-msg').textContent=m;if(!USER)sessionStorage.removeItem('aiof_msg')}}catch(e){}if(USER)location.reload()}})});
+  $('acct-em').textContent=$('sd-em').textContent=USER.email||'';
+  const VK=await unlock(fs);PW='';
   status('กำลังโหลดข้อมูล…');
-  const base='users/'+USER.uid+'/';
+  const base='users/'+USER.uid+'/',COLLS=['tx','plans','prices','years','ports'];
+  let line=Promise.resolve(),broken=0;const plain=new Map(); // plain: readable records from before encryption, still on the server
+  const inLine=f=>(line=line.then(f,f)); // keeps two quick saves of one record in order
+  const seal=async(c,o)=>{o=clean(o);const x=await VK.seal(c,o);if(JSON.stringify(await VK.open(c,x.doc,x.data))!==JSON.stringify(o))throw new Error('ตรวจข้อมูลที่เข้ารหัสไม่ผ่าน');return x};
+  const drop=(b,c,id)=>{if(plain.has(c+'/'+id)){b.delete(fs.doc(base+c+'/'+id));plain.delete(c+'/'+id)}};
   store={
-    async all(c){let q;try{q=await Promise.race([fs.collection(base+c).get(),sleep(12000).then(()=>{throw new Error('timeout')})])}catch(e){q=await fs.collection(base+c).get({source:'cache'}).catch(()=>({docs:[]}))}return q.docs.map(d=>({...d.data(),id:d.id}))},
-    put(c,o){const p=fs.doc(base+c+'/'+o.id).set(clean(o));return Promise.race([p,sleep(1500)])},
-    del(c,i){const p=fs.doc(base+c+'/'+i).delete();return Promise.race([p,sleep(1500)])},
-    async sharedAll(c){let q;try{q=await Promise.race([fs.collection(c).get(),sleep(12000).then(()=>{throw new Error('timeout')})])}catch(e){q=await fs.collection(c).get({source:'cache'}).catch(()=>({docs:[]}))}return q.docs.map(d=>({...d.data(),id:d.id}))},
-    sharedPut(c,o){if(c!=='navcache')return Promise.resolve();return fs.doc(c+'/'+o.id).set(clean(o),{merge:true})}};
+    async all(c){let q;try{q=await Promise.race([fs.collection(base+c).get(),sleep(12000).then(()=>{throw new Error('timeout')})])}catch(e){q=await fs.collection(base+c).get({source:'cache'}).catch(()=>({docs:[]}))}
+      const out=new Map(),old=[];
+      for(const d of q.docs){const x=d.data();if(!Vault.sealed(x)){old.push({...x,id:d.id});continue}try{const o=await VK.open(c,d.id,x);out.set(o.id,o)}catch(e){broken++}}
+      for(const o of old){out.set(o.id,o);plain.set(c+'/'+o.id,{c,o,live:q.metadata?.fromCache===false})}
+      return[...out.values()]},
+    put(c,o){o=clean(o);return Promise.race([inLine(async()=>{const x=await seal(c,o),b=fs.batch();b.set(fs.doc(base+c+'/'+x.doc),x.data);drop(b,c,o.id);return{p:b.commit()}}).then(z=>z.p),sleep(1500)])},
+    del(c,i){return Promise.race([inLine(async()=>{const b=fs.batch();b.delete(fs.doc(base+c+'/'+await VK.docId(c,i)));drop(b,c,i);return{p:b.commit()}}).then(z=>z.p),sleep(1500)])},
+    settle:()=>line,
+    broken:()=>broken,
+    /* Turns records saved before encryption existed into encrypted ones. Each batch is all-or-nothing. */
+    async migrate(){
+      if(!plain.size)return;
+      this.sharedAll=async c=>(await Promise.race([fs.collection(c).get({source:'server'}),sleep(12000).then(()=>{throw new Error('timeout')})])).docs.map(d=>({...d.data(),id:d.id}));
+      const L=[...plain.values()];if(L.some(x=>!x.live)){this.sharedAll=null;return}
+      if(L.some(x=>x.c==='tx'))await askBox(`<h2>🔒 เข้ารหัสข้อมูลเดิม</h2><p>พบข้อมูลเดิม ${L.length} รายการ แนะนำให้เก็บไฟล์สำรองไว้ก่อน 1 ชุด</p><button type="button" class="wide" id="mg-dl">⬇️ ดาวน์โหลดไฟล์สำรอง</button><button type="button" class="pk wide" id="mg-go">เข้ารหัสข้อมูลเลย</button><p class="mut">ไฟล์สำรองไม่ได้เข้ารหัส เก็บไว้ในที่ส่วนตัว</p>`,($,done)=>{$('mg-dl').onclick=()=>document.getElementById('j-dl').click();$('mg-go').onclick=()=>done()});
+      for(let i=0;i<L.length;i+=100){status(`🔒 กำลังเข้ารหัสข้อมูลเดิม ${Math.min(i+100,L.length)}/${L.length}…`);
+        const b=fs.batch(),part=L.slice(i,i+100);
+        for(const{c,o}of part){const x=await seal(c,o);b.set(fs.doc(base+c+'/'+x.doc),x.data);b.delete(fs.doc(base+c+'/'+o.id))}
+        await Promise.race([b.commit(),sleep(40000).then(()=>{throw new Error('เข้ารหัสข้อมูลเดิมยังไม่เสร็จ จะทำต่อเมื่อเปิดแอปครั้งหน้า')})]);
+        for(const{c,o}of part)plain.delete(c+'/'+o.id)}
+    },
+    /* The old shared price table listed symbols in the clear; its contents now live in each person's encrypted data. */
+    async dropShared(){if(!this.sharedAll)return;this.sharedAll=null;try{const q=await fs.collection('navcache').get({source:'server'});for(let i=0;i<q.docs.length;i+=300){const b=fs.batch();q.docs.slice(i,i+300).forEach(d=>b.delete(d.ref));await Promise.race([b.commit(),sleep(15000)])}}catch(e){}}
+  };
   mode='db';
-  $('storenote').innerHTML='';$('acct-em').textContent=$('sd-em').textContent=USER.email||'';
+  $('storenote').innerHTML='';
 }
 /* ---------- settings ---------- */
 const THC=[['navy','น้ำเงินเดิม'],['#000000','ดำ'],['#ffffff','ขาว'],['#3a3f47','เทา'],['#f3e9d8','ครีม'],['#0b4f3c','เขียว'],['#4a1d6b','ม่วง'],['#8c1d40','แดง'],['#1d4ed8','ฟ้า'],['#ffd1dc','ชมพูอ่อน'],['#bfe8d4','เขียวอ่อน']];
@@ -554,14 +660,17 @@ $('th-rs').onclick=()=>{Theme.reset();drawSet()};
 $('sd-out').onclick=async()=>{
   if(!confirm('ออกจากระบบ '+(USER?.email||'')+' ?'))return;
   $('sd-out').disabled=true;$('sd-out').textContent='กำลังออก…';
-  let saved=false;try{saved=await Promise.race([firebase.firestore().waitForPendingWrites().then(()=>true),sleep(5000).then(()=>false)])}catch(e){}
+  let saved=false;try{await Promise.race([store?.settle(),sleep(4000)]);saved=await Promise.race([firebase.firestore().waitForPendingWrites().then(()=>true),sleep(5000).then(()=>false)])}catch(e){}
   if(!saved&&!confirm('ข้อมูลบางส่วนอาจยังซิงก์ไม่เสร็จ ออกจากระบบเลยไหม?')){$('sd-out').disabled=false;$('sd-out').textContent='ออกจากระบบ';return}
   try{await window.Capacitor?.Plugins?.PortWidget?.update?.({data:''})}catch(e){}
-  await AUTH.signOut();
+  LEAVING=true;devKey.del();await AUTH.signOut();
+  try{const fs=firebase.firestore();await Promise.race([fs.terminate().then(()=>fs.clearPersistence()),sleep(4000)])}catch(e){}
+  location.reload();
 };
-$('lg').addEventListener('submit',async e=>{e.preventDefault();$('lg-msg').textContent='กำลังเข้าสู่ระบบ…';try{await AUTH.signInWithEmailAndPassword($('lg-email').value.trim(),$('lg-pass').value);$('lg-msg').textContent='✅ เข้าสู่ระบบแล้ว กำลังโหลดข้อมูล…'}catch(x){$('lg-msg').textContent=authErr(x)}});
-$('lg-up').onclick=async()=>{if(!$('lg').reportValidity())return;$('lg-msg').textContent='กำลังสมัคร…';try{sessionStorage.setItem('aiof_new','1')}catch(e){}try{await AUTH.createUserWithEmailAndPassword($('lg-email').value.trim(),$('lg-pass').value);$('lg-msg').textContent='✅ สมัครสำเร็จ กำลังเข้าสู่ระบบ…'}catch(x){try{sessionStorage.removeItem('aiof_new')}catch(e){}$('lg-msg').textContent=authErr(x)}};
-$('lg-reset').onclick=async()=>{const em=$('lg-email').value.trim();if(!em){$('lg-msg').textContent='ใส่อีเมลก่อน แล้วกดลืมรหัสผ่าน';return}try{await AUTH.sendPasswordResetEmail(em);$('lg-msg').textContent='ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว'}catch(x){$('lg-msg').textContent=authErr(x)}};
+$('sd-code').onclick=async()=>{const m=devKey.get();if(!m)return;$('setdlg').close();if(await giveCode(m,true))status('✅ เปลี่ยนรหัสกู้คืนแล้ว รหัสเดิมใช้ไม่ได้อีก')};
+$('lg').addEventListener('submit',async e=>{e.preventDefault();$('lg-msg').textContent='กำลังเข้าสู่ระบบ…';PW=$('lg-pass').value;try{await AUTH.signInWithEmailAndPassword($('lg-email').value.trim(),$('lg-pass').value);$('lg-msg').textContent='✅ เข้าสู่ระบบแล้ว กำลังโหลดข้อมูล…'}catch(x){$('lg-msg').textContent=authErr(x)}});
+$('lg-up').onclick=async()=>{if(!$('lg').reportValidity())return;if($('lg-pass').value.length<10){$('lg-msg').textContent='สมัครใหม่ต้องตั้งรหัสผ่านอย่างน้อย 10 ตัว เพราะใช้เข้ารหัสข้อมูลของคุณ';return}$('lg-msg').textContent='กำลังสมัคร…';PW=$('lg-pass').value;try{sessionStorage.setItem('aiof_new','1')}catch(e){}try{await AUTH.createUserWithEmailAndPassword($('lg-email').value.trim(),$('lg-pass').value);$('lg-msg').textContent='✅ สมัครสำเร็จ กำลังเข้าสู่ระบบ…'}catch(x){try{sessionStorage.removeItem('aiof_new')}catch(e){}$('lg-msg').textContent=authErr(x)}};
+$('lg-reset').onclick=async()=>{const em=$('lg-email').value.trim();if(!em){$('lg-msg').textContent='ใส่อีเมลก่อน แล้วกดลืมรหัสผ่าน';return}try{await AUTH.sendPasswordResetEmail(em);$('lg-msg').textContent='ส่งลิงก์ตั้งรหัสใหม่ไปที่อีเมลแล้ว หลังตั้งรหัสใหม่ ต้องใช้รหัสกู้คืนเพื่อเปิดข้อมูลเดิม ถ้าหารหัสกู้คืนไม่เจอ อย่าเพิ่งตั้งรหัสใหม่ ให้สร้างรหัสกู้คืนใหม่จากเครื่องที่ยังเข้าแอปได้ก่อน'}catch(x){$('lg-msg').textContent=authErr(x)}};
 async function loadAll(){
   const[tx,pl,pr,yr,po]=await Promise.all(['tx','plans','prices','years','ports'].map(c=>store.all(c).catch(()=>[])));
   S.all=tx;S.allPlans=pl;S.ports=po.length?po.sort((a,b)=>(a.order||0)-(b.order||0)):[{id:'main',name:'กองทุนลดหย่อนภาษี',order:0}];
@@ -590,7 +699,6 @@ async function ask(prompt){
 }
 async function putPrice(sym,o,trusted){
   const id=sid(sym),p=S.prices[id]||{id,symbol:sym,hist:{}};
-  if(trusted&&o.date&&o.price>0&&store?.sharedPut)store.sharedPut('navcache',{id,symbol:sym,price:+o.price,date:o.date,source:o.source||'',currency:o.currency||'',extPrice:o.extPrice||null,extTime:o.extTime||null,hist:{[o.date]:+o.price}}).catch(()=>{});
   if(trusted&&o.date){p.trustedAt=o.date;if(o.source)p.srcName=/webull/.test(o.source)?'Webull':/yahoo/.test(o.source)?'Yahoo':/finnomena/.test(o.source)?'Finnomena':'';if(o.extPrice>0){p.extPrice=+o.extPrice;p.extTime=o.extTime}else{delete p.extPrice;delete p.extTime}if(p.src!=='direct'){p.hist={};p.src='direct'}for(const d of Object.keys(p.hist))if(d>o.date||!/^\d{4}-\d\d-\d\d$/.test(d))delete p.hist[d];p.date='';}
   if(!trusted&&o.price>0&&p.price>0){const r=o.price/p.price;if(r>3||r<1/3)return false;if(p.src==='direct'&&o.date<=p.date)return false}
   if(!trusted&&o.hist&&p.price>0){for(const[d,v]of Object.entries(o.hist)){if(v/p.price>3||v/p.price<1/3)delete o.hist[d]}}
@@ -772,11 +880,9 @@ async function fillMissing(onlyIds){
 
 /* ---------- shared NAV cache ---------- */
 async function syncShared(){
-  if(!store.sharedAll)return;
-  try{
+  if(store.sharedAll)try{
     const cache=await store.sharedAll('navcache');
     S.nav={};for(const c of cache)if(c.symbol)S.nav[sid(c.symbol)]=c;
-    const lastAt=cache.map(c=>c.date||'').sort().pop();$('navnote').textContent=`ราคาที่ซิงก์ไว้: ${cache.length} รายการ${lastAt?' ล่าสุด '+thd(lastAt):''}`;
     const inf=symInfo();
     for(const c of cache){if(!c.symbol)continue;if(c.currency&&inf[c.symbol]&&inf[c.symbol].currency!==c.currency)continue;const id=sid(c.symbol),p=S.prices[id]||{id,symbol:c.symbol,hist:{}};let ch=false;
       for(const[d,v]of Object.entries(c.hist||{}))if(v>0&&p.hist[d]!==+v){p.hist[d]=+v;ch=true}
@@ -784,7 +890,9 @@ async function syncShared(){
       if(c.price>0&&/^\d{4}-\d\d-\d\d$/.test(c.date||'')&&(!p.date||c.date>=p.date||p.src!=='direct')){p.price=+c.price;p.date=c.date;p.source=safeUrl(c.source)||p.source;p.src='direct';ch=true;
         for(const d of Object.keys(p.hist))if(d>c.date)delete p.hist[d];p.hist[c.date]=+c.price}
       if(ch){S.prices[id]=p;await store.put('prices',p)}}
-  }catch(e){$('navnote').textContent='อ่านราคาที่เก็บไว้ไม่ได้: '+(e.code||e.message||e)}
+  }catch(e){store.sharedAll=null}
+  await store.dropShared();
+  const have=Object.values(S.prices).filter(p=>p.price>0),lastAt=have.map(p=>p.date||'').sort().pop();$('navnote').textContent=`ราคาที่ซิงก์ไว้: ${have.length} รายการ${lastAt?' ล่าสุด '+thd(lastAt):''}`;
   let n=0;
   for(const t of S.all){if(MANUAL.test(t.type)||+t.price>0||t.date>today())continue;const nx=t.src==='dca',f=fromCache(t.symbol,t.planDate||t.date,nx);if(!f)continue;
     t.price=f.price;t.priceAuto=true;if(nx){t.navFixed=true;if(f.navDate!==(t.planDate||t.date)){t.planDate=t.planDate||t.date;t.date=f.navDate}}
@@ -1346,7 +1454,7 @@ function route(){const v=views.includes(location.hash.slice(1))?location.hash.sl
 addEventListener('hashchange',route);route();
 
 render();
-Promise.all([initStore(),initMcp()]).then(loadAll).then(async()=>{await syncShared();await fundsP;for(const t of S.all){const c=canon(t.symbol,t.type);if(c!==t.symbol){t.symbol=c;await store.put('tx',t)}}for(const p of S.allPlans){const c=canon(p.symbol,p.type);if(c!==p.symbol){p.symbol=c;await store.put('plans',p)}}}).then(async()=>{await autoDivs()}).then(render).then(()=>{let nw=false;try{nw=sessionStorage.getItem('aiof_new')==='1';sessionStorage.removeItem('aiof_new')}catch(e){}status(nw?'✅ สมัครสมาชิกสำเร็จ ยินดีต้อนรับ! เริ่มจากแท็บ ✍️ บันทึกรายการ หรือกู้คืนไฟล์สำรองในแท็บ 💾':'✅ โหลดข้อมูลแล้ว')}).then(()=>{applyDefaults();if(mcp&&srv&&S.all.length)return updateLatest(true)}).catch(e=>status('โหลดข้อมูลไม่สำเร็จ: '+e.message));
+Promise.all([initStore(),initMcp()]).then(loadAll).then(async()=>{let me='';try{await store.migrate()}catch(e){me=e.message||String(e);store.sharedAll=null}if(store.broken())me='มี '+store.broken()+' รายการที่เปิดไม่ได้ ข้อมูลเดิมยังไม่ถูกลบ';if(me)$('storenote').textContent='⚠️ '+me;await syncShared();await fundsP;for(const t of S.all){const c=canon(t.symbol,t.type);if(c!==t.symbol){t.symbol=c;await store.put('tx',t)}}for(const p of S.allPlans){const c=canon(p.symbol,p.type);if(c!==p.symbol){p.symbol=c;await store.put('plans',p)}}}).then(async()=>{await autoDivs()}).then(render).then(()=>{let nw=false;try{nw=sessionStorage.getItem('aiof_new')==='1';sessionStorage.removeItem('aiof_new')}catch(e){}status(nw?'✅ สมัครสมาชิกสำเร็จ ยินดีต้อนรับ! เริ่มจากแท็บ ✍️ บันทึกรายการ หรือกู้คืนไฟล์สำรองในแท็บ 💾':'✅ โหลดข้อมูลแล้ว')}).then(()=>{applyDefaults();if(mcp&&srv&&S.all.length)return updateLatest(true)}).catch(e=>status('โหลดข้อมูลไม่สำเร็จ: '+e.message));
 }
 </script>
 </body>
